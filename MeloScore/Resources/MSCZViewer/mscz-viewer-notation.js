@@ -934,6 +934,218 @@ export async function applyMSCZViewerNotation(target = "#notation", source, opti
     let layout = null;
     let metronomeRuntime = null;
     let playbackRuntime = null;
+    // Score playback and the metronome must share one AudioContext. Creating a
+    // second context from a native WKWebView button callback can leave it
+    // suspended because evaluateJavaScript is not itself a trusted DOM gesture.
+    let sharedAudioContext = null;
+    let audioUnlockButton = null;
+    let audioUnlockWaiter = null;
+    const AUDIO_UNLOCK_FALLBACK_DELAY_MS = 1000;
+
+    function getSharedAudioContext() {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) {
+            throw new Error("呢個瀏覽器未支援 Web Audio，無法播放聲音。");
+        }
+        if (!sharedAudioContext || sharedAudioContext.state === "closed") {
+            // Both MIDI playback and the metronome are interactive audio, so use
+            // one low-latency context for both instead of creating/closing contexts
+            // whenever the user switches between the two features.
+            try {
+                sharedAudioContext = new AudioContextClass({ latencyHint: "interactive" });
+            } catch (_) {
+                sharedAudioContext = new AudioContextClass();
+            }
+            console.info("MSCZ Viewer audio: shared AudioContext created", {
+                state: sharedAudioContext.state,
+                sampleRate: sharedAudioContext.sampleRate,
+            });
+        }
+        return sharedAudioContext;
+    }
+
+    function removeAudioUnlockButton() {
+        if (audioUnlockButton) {
+            audioUnlockButton.remove();
+            audioUnlockButton = null;
+        }
+    }
+
+    function settleAudioUnlockWaiter(context, error = null) {
+        const waiter = audioUnlockWaiter;
+        if (!waiter || waiter.context !== context) return;
+        if (!error && context.state !== "running") return;
+
+        audioUnlockWaiter = null;
+        context.removeEventListener("statechange", waiter.onStateChange);
+        if (waiter.fallbackTimer !== null) {
+            window.clearTimeout(waiter.fallbackTimer);
+            waiter.fallbackTimer = null;
+        }
+        removeAudioUnlockButton();
+        if (error) {
+            console.warn("MSCZ Viewer audio: AudioContext unlock ended", error);
+            waiter.reject(error);
+        } else {
+            console.info("MSCZ Viewer audio: AudioContext is running", {
+                currentTime: context.currentTime,
+                sampleRate: context.sampleRate,
+            });
+            waiter.resolve(true);
+        }
+    }
+
+    function requestAudioContextResume(context) {
+        try {
+            // The unlock button calls this directly inside its trusted click
+            // handler. A programmatic attempt may remain pending on iOS; the
+            // visible button lets the user resume this same context from a
+            // genuine WebView interaction.
+            const resumePromise = context.resume();
+            Promise.resolve(resumePromise).then(() => {
+                if (context.state === "running") {
+                    settleAudioUnlockWaiter(context);
+                }
+            }).catch(error => {
+                console.warn("MSCZ Viewer AudioContext resume attempt failed:", error);
+                const waiter = audioUnlockWaiter;
+                if (waiter?.context === context && context.state !== "running") {
+                    if (waiter.fallbackTimer !== null) {
+                        window.clearTimeout(waiter.fallbackTimer);
+                        waiter.fallbackTimer = null;
+                    }
+                    showAudioUnlockButton(context);
+                }
+            });
+        } catch (error) {
+            console.warn("MSCZ Viewer AudioContext resume threw:", error);
+            const waiter = audioUnlockWaiter;
+            if (waiter?.context === context && context.state !== "running") {
+                if (waiter.fallbackTimer !== null) {
+                    window.clearTimeout(waiter.fallbackTimer);
+                    waiter.fallbackTimer = null;
+                }
+                showAudioUnlockButton(context);
+            }
+        }
+    }
+
+    function showAudioUnlockButton(context) {
+        if (audioUnlockButton || !document.body) return;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = "Click to play";
+        button.setAttribute("aria-label", "Click to play");
+        button.style.cssText = [
+            "position:fixed",
+            "left:50%",
+            "bottom:calc(env(safe-area-inset-bottom, 0px) + 22px)",
+            "transform:translateX(-50%)",
+            "z-index:2147483647",
+            "min-height:48px",
+            "padding:0 22px",
+            "border:1px solid rgba(255,255,255,.35)",
+            "border-radius:999px",
+            "background:#007aff",
+            "color:#fff",
+            "font:600 16px -apple-system,BlinkMacSystemFont,sans-serif",
+            "box-shadow:0 3px 14px rgba(0,0,0,.28)",
+            "touch-action:manipulation",
+            "cursor:pointer"
+        ].join(";");
+        button.addEventListener("click", event => {
+            if (!event.isTrusted) return;
+            event.preventDefault();
+            event.stopPropagation();
+            console.info("MSCZ Viewer audio: trusted in-WebView unlock tap", {
+                userActivation: navigator.userActivation?.isActive ?? "unavailable",
+            });
+            // Call resume() synchronously within the trusted click event.
+            requestAudioContextResume(context);
+        });
+        audioUnlockButton = button;
+        document.body.appendChild(button);
+    }
+
+    function ensureAudioContextRunning(context) {
+        if (!context || context.state === "closed") {
+            return Promise.reject(new Error("AudioContext 已關閉，請重新開啟樂譜。"));
+        }
+        if (context.state === "running") return Promise.resolve(true);
+
+        if (!audioUnlockWaiter || audioUnlockWaiter.context !== context) {
+            let resolveWaiter;
+            let rejectWaiter;
+            const promise = new Promise((resolve, reject) => {
+                resolveWaiter = resolve;
+                rejectWaiter = reject;
+            });
+            const onStateChange = () => {
+                if (context.state === "running") settleAudioUnlockWaiter(context);
+                else if (context.state === "closed") {
+                    settleAudioUnlockWaiter(context, new Error("AudioContext closed before playback could start."));
+                }
+            };
+            const waiter = {
+                context,
+                promise,
+                resolve: resolveWaiter,
+                reject: rejectWaiter,
+                onStateChange,
+                fallbackTimer: null,
+            };
+            audioUnlockWaiter = waiter;
+            context.addEventListener("statechange", onStateChange);
+
+            // Try the native Play button first. Show the WebView fallback only
+            // if WebKit has not resumed this context after the grace period.
+            waiter.fallbackTimer = window.setTimeout(() => {
+                if (audioUnlockWaiter !== waiter || context.state === "running") return;
+                waiter.fallbackTimer = null;
+                console.info("MSCZ Viewer audio: native activation did not resume AudioContext; showing fallback.", {
+                    state: context.state,
+                });
+                showAudioUnlockButton(context);
+            }, AUDIO_UNLOCK_FALLBACK_DELAY_MS);
+
+            console.info("MSCZ Viewer audio: attempting native audio activation", {
+                state: context.state,
+                fallbackDelayMs: AUDIO_UNLOCK_FALLBACK_DELAY_MS,
+            });
+            requestAudioContextResume(context);
+        }
+
+        return audioUnlockWaiter.promise;
+    }
+
+    function cancelAudioUnlockWaiterIfIdle() {
+        const waiter = audioUnlockWaiter;
+        if (!waiter || playbackRuntime || metronomeRuntime) return;
+        audioUnlockWaiter = null;
+        waiter.context.removeEventListener("statechange", waiter.onStateChange);
+        if (waiter.fallbackTimer !== null) {
+            window.clearTimeout(waiter.fallbackTimer);
+            waiter.fallbackTimer = null;
+        }
+        removeAudioUnlockButton();
+        waiter.resolve(false);
+    }
+
+    function closeSharedAudioContext() {
+        const context = sharedAudioContext;
+        if (!context) {
+            removeAudioUnlockButton();
+            return;
+        }
+        if (audioUnlockWaiter?.context === context) {
+            cancelAudioUnlockWaiterIfIdle();
+        }
+        removeAudioUnlockButton();
+        sharedAudioContext = null;
+        if (context.state !== "closed") {
+            context.close().catch(() => {});
+        }
+    }
 
     function stopMetronome() {
         const runtime = metronomeRuntime;
@@ -945,11 +1157,9 @@ export async function applyMSCZViewerNotation(target = "#notation", source, opti
                 try { source.disconnect(); } catch (_) {}
             }
             runtime.sources.clear();
-            if (runtime.context && runtime.context.state !== "closed") {
-                runtime.context.close().catch(() => {});
-            }
         }
         layout?.setMetronomeActive(false);
+        cancelAudioUnlockWaiterIfIdle();
         return false;
     }
 
@@ -1187,9 +1397,6 @@ export async function applyMSCZViewerNotation(target = "#notation", source, opti
                 if (typeof runtime.synth?.dispose === "function") runtime.synth.dispose();
                 else runtime.synth?.stopAll?.();
             } catch (_) {}
-            if (runtime.context && runtime.context.state !== "closed") {
-                runtime.context.close().catch(() => {});
-            }
         }
         layout?.setPlaybackCursor(null);
         if (state.score) {
@@ -1198,6 +1405,7 @@ export async function applyMSCZViewerNotation(target = "#notation", source, opti
         } else {
             layout?.setPlaybackState("stopped", 1, 0, false);
         }
+        cancelAudioUnlockWaiterIfIdle();
         return false;
     }
 
@@ -1264,8 +1472,8 @@ export async function applyMSCZViewerNotation(target = "#notation", source, opti
     async function resumePlayback() {
         const runtime = playbackRuntime;
         if (!runtime || runtime.status !== "paused") return false;
-        await runtime.context.resume();
-        if (playbackRuntime !== runtime) return false;
+        const audioReady = await ensureAudioContextRunning(runtime.context);
+        if (!audioReady || playbackRuntime !== runtime) return false;
         if (runtime.context.state !== "running") throw new Error("瀏覽器未能繼續播放音訊。");
         runtime.status = "playing";
         runtime.timer = window.setInterval(() => playbackPump(runtime), 25);
@@ -1356,23 +1564,24 @@ export async function applyMSCZViewerNotation(target = "#notation", source, opti
 
     async function startPlayback() {
         if (!state.score) throw new Error("請先等樂譜載入完成，再開始播放。");
-        if (playbackRuntime?.status === "playing") return pausePlayback();
+        if (playbackRuntime?.status === "playing") {
+            // iOS may suspend Web Audio while the app is backgrounded. In that
+            // case, the next Play tap should resume instead of pausing a silent clock.
+            if (playbackRuntime.context.state !== "running") return resumePlayback();
+            return pausePlayback();
+        }
         if (playbackRuntime?.status === "paused") return resumePlayback();
         if (playbackRuntime?.status === "starting") return false;
 
-        // Only one audio feature may own the output at a time.
+        // Only one audio feature may own the output at a time. Stopping the
+        // metronome releases its oscillators, but keeps the shared context alive.
         stopMetronome();
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContextClass) throw new Error("呢個瀏覽器未支援 Web Audio，無法播放樂譜。");
-
-        let context;
-        // Full score playback favours stable continuous audio over the lowest
-        // possible latency. The playback hint gives mobile WebKit more room to
-        // absorb SoundFont synthesis and scheduling load.
-        try { context = new AudioContextClass({ latencyHint: "playback" }); }
-        catch (_) { context = new AudioContextClass(); }
-        // Resume synchronously from the Play gesture before awaiting CDN/sample downloads.
-        const resumePromise = context.resume().then(() => null, error => error);
+        const context = getSharedAudioContext();
+        // A native SwiftUI button calling evaluateJavaScript is not a trusted
+        // WebView click. If iOS keeps this context suspended, the helper displays
+        // a one-time in-WebView unlock button and resumes this same context from
+        // its trusted click before allowing playback initialization to continue.
+        const audioReadyPromise = ensureAudioContextRunning(context);
         let runtime = null;
 
         try {
@@ -1416,12 +1625,8 @@ export async function applyMSCZViewerNotation(target = "#notation", source, opti
             state.playbackBar = requestedBar;
             layout?.setPlaybackState("starting", requestedBar, measureCount, true);
 
-            const resumeError = await resumePromise;
-            if (resumeError) throw resumeError;
-            if (playbackRuntime !== runtime) {
-                if (context.state !== "closed") context.close().catch(() => {});
-                return false;
-            }
+            const audioReady = await audioReadyPromise;
+            if (!audioReady || playbackRuntime !== runtime) return false;
             if (context.state !== "running") throw new Error("瀏覽器未能啟動 AudioContext。");
             runtime.synth = await createCoreAudioPlayer(context, rendered.channels, {
                 ...options,
@@ -1429,7 +1634,6 @@ export async function applyMSCZViewerNotation(target = "#notation", source, opti
             });
             if (playbackRuntime !== runtime) {
                 runtime.synth.dispose();
-                if (context.state !== "closed") context.close().catch(() => {});
                 return false;
             }
 
@@ -1484,7 +1688,7 @@ export async function applyMSCZViewerNotation(target = "#notation", source, opti
             return true;
         } catch (error) {
             if (runtime && playbackRuntime === runtime) stopPlayback(false);
-            else if (context.state !== "closed") context.close().catch(() => {});
+            else cancelAudioUnlockWaiterIfIdle();
             throw error;
         }
     }
@@ -1508,20 +1712,15 @@ export async function applyMSCZViewerNotation(target = "#notation", source, opti
             return false;
         }
 
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContextClass) {
-            window.alert("呢個瀏覽器未支援 Web Audio，暫時無法使用拍子機。");
+        let context;
+        try {
+            context = getSharedAudioContext();
+        } catch (error) {
+            window.alert(error?.message || "呢個瀏覽器未支援 Web Audio，暫時無法使用拍子機。");
             return false;
         }
 
         const config = buildMetronomeConfig(state.score);
-        let context;
-        try {
-            context = new AudioContextClass({ latencyHint: "interactive" });
-        } catch (_) {
-            // Older Safari/WebKit builds may reject the latencyHint option.
-            context = new AudioContextClass();
-        }
         const runtime = {
             context,
             timer: null,
@@ -1536,13 +1735,10 @@ export async function applyMSCZViewerNotation(target = "#notation", source, opti
         metronomeRuntime = runtime;
 
         try {
-            // This function is called directly by the toolbar click, so resume()
-            // runs inside the user's interaction and is accepted by Safari/iOS.
-            await context.resume();
-            if (metronomeRuntime !== runtime) {
-                if (context.state !== "closed") context.close().catch(() => {});
-                return false;
-            }
+            // Use the same context as score playback. If iOS requires a trusted
+            // WebView gesture, the shared unlock prompt resumes this exact context.
+            const audioReady = await ensureAudioContextRunning(context);
+            if (!audioReady || metronomeRuntime !== runtime) return false;
             if (context.state !== "running") {
                 throw new Error("瀏覽器未能啟動 AudioContext。請確認網站允許播放音效，再按一次拍子機。");
             }
@@ -1601,7 +1797,12 @@ export async function applyMSCZViewerNotation(target = "#notation", source, opti
     }
 
     async function toggleMetronome() {
-        if (metronomeRuntime) return stopMetronome();
+        if (metronomeRuntime) {
+            if (metronomeRuntime.context.state === "running") return stopMetronome();
+            // If iOS suspended the shared context in the background, restart the
+            // metronome through the same trusted-gesture unlock path.
+            stopMetronome();
+        }
         try {
             return await startMetronome();
         } catch (error) {
@@ -2210,6 +2411,7 @@ export async function applyMSCZViewerNotation(target = "#notation", source, opti
         destroy() {
             stopPlayback(true);
             stopMetronome();
+            closeSharedAudioContext();
             state.destroyed = true;
             if (options.fitToViewport === true) {
                 window.removeEventListener("resize", onNativeViewportResize);

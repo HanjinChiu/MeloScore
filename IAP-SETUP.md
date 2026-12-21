@@ -92,6 +92,7 @@ With **Force MeloScore**, repeat the import tests with more than two score files
 
 - Product ID: `com.app.cch.meloscore.fullunlock`.
 - The local `.storekit` test product is marked Non-Consumable and Family Shareable. The live App Store Connect product must be configured separately.
-- The app uses StoreKit 2 `Transaction.currentEntitlements`, `Transaction.updates`, `Product.purchase()` and `AppStore.sync()`; it does not use a MeloScore payment server.
+- The app uses StoreKit 2 `Transaction.currentEntitlements`, `Transaction.updates`, `Transaction.unfinished`, `Product.purchase()` and `AppStore.sync()`; it does not use a MeloScore payment server.
+- At launch, the app listens for live transaction updates and processes unfinished verified transactions, so purchases and external Offer Code redemptions can be reconciled when the app next runs.
 - Debug access overrides are compiled only in Debug and are not included in Release builds.
 - StoreKit product price is localized by Apple. Do not hard-code `$4.99` into the user interface.

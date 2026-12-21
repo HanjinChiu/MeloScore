@@ -65,6 +65,7 @@ final class LibraryAccessController: ObservableObject {
     #endif
 
     private var transactionUpdatesTask: Task<Void, Never>?
+    private var unfinishedTransactionsTask: Task<Void, Never>?
 
     init() {
         let defaults = UserDefaults.standard
@@ -76,10 +77,21 @@ final class LibraryAccessController: ObservableObject {
         ) ?? .storeKit
         #endif
 
+        // Listen for transactions that arrive while the app is running.
         transactionUpdatesTask = Task { [weak self] in
             for await update in Transaction.updates {
                 guard let self else { break }
                 await self.handleTransactionUpdate(update)
+            }
+        }
+
+        // Also recover verified transactions that were delivered while the app
+        // was not running and have not yet been finished. This is important for
+        // external Offer Code redemptions as well as ordinary purchases.
+        unfinishedTransactionsTask = Task { [weak self] in
+            for await result in Transaction.unfinished {
+                guard !Task.isCancelled, let self else { break }
+                await self.handleTransactionUpdate(result)
             }
         }
 
@@ -90,6 +102,7 @@ final class LibraryAccessController: ObservableObject {
 
     deinit {
         transactionUpdatesTask?.cancel()
+        unfinishedTransactionsTask?.cancel()
     }
 
     /// A fresh installation is temporarily fail-open until StoreKit can answer.
@@ -140,18 +153,6 @@ final class LibraryAccessController: ObservableObject {
             if product == nil {
                 lastStoreError = "StoreKit returned no matching product. Bundle ID: \(Bundle.main.bundleIdentifier ?? "<unknown>"). Requested Product ID: \(Self.productID). Returned Product IDs: \(lastStoreProductIDs.isEmpty ? "(none)" : lastStoreProductIDs.joined(separator: ", "))."
             }
-
-            let hasEntitlement = await currentStoreEntitlementExists()
-            if hasEntitlement {
-                storeEntitlementChanged(to: true, resolved: true)
-            } else if product != nil {
-                // The StoreKit product is available and there is no verified
-                // non-consumable entitlement: this Apple Account is on Lite.
-                storeEntitlementChanged(to: false, resolved: true)
-            }
-            // If the product cannot be loaded (for example, first launch while
-            // offline), retain the last known state rather than downgrading a
-            // legitimate customer or locking a new customer out of their files.
         } catch {
             didFinishProductLookup = true
             lastStoreProductIDs = []
@@ -160,6 +161,21 @@ final class LibraryAccessController: ObservableObject {
             print("[MeloScore StoreKit] Product lookup failed. bundleID=\(Bundle.main.bundleIdentifier ?? "<nil>"), requested=\(Self.productID), error=\(error)")
             #endif
         }
+
+        // Check entitlements even if product metadata lookup failed. StoreKit
+        // can still report an existing lifetime purchase (including an Offer
+        // Code redemption) when the product catalogue is temporarily unavailable.
+        let hasEntitlement = await currentStoreEntitlementExists()
+        if hasEntitlement {
+            storeEntitlementChanged(to: true, resolved: true)
+        } else if product != nil {
+            // The product is available and there is no verified non-consumable
+            // entitlement: this Apple Account is on MeloScore Lite.
+            storeEntitlementChanged(to: false, resolved: true)
+        }
+        // If product metadata is unavailable and no entitlement is found, keep
+        // the last known state rather than downgrading a legitimate customer
+        // or locking a new customer out of their files while StoreKit is offline.
     }
 
     func purchase() async -> PurchaseOutcome {

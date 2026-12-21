@@ -92,7 +92,22 @@ final class ViewerBridge: ObservableObject {
     weak var webView: WKWebView?
 
     func run(_ javascript: String) {
-        webView?.evaluateJavaScript(javascript) { _, error in
+        // Native controls dispatch commands into the WebView. Some commands,
+        // especially play()/toggleMetronome(), start asynchronous JavaScript
+        // work and return Promises. Do not expose those return values to
+        // evaluateJavaScript's native result bridge: the command is fire-and-
+        // forget, and WebKit only needs a simple, supported completion value.
+        let wrappedJavaScript = """
+        (function () {
+            try {
+                \(javascript)
+            } catch (error) {
+                console.error("MSCZ Viewer native command failed:", error);
+            }
+            return null;
+        })();
+        """
+        webView?.evaluateJavaScript(wrappedJavaScript) { _, error in
             if let error {
                 print("MSCZ Viewer command failed: \(error.localizedDescription)")
             }

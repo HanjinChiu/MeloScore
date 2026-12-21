@@ -1,9 +1,12 @@
 // !$*UTF8*$!
 {
 	archiveVersion = 1;
-	classes = {};
+	classes = {
+	};
 	objectVersion = 56;
 	objects = {
+
+/* Begin PBXBuildFile section */
 		000000000000000000000066 /* MeloScoreApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000065 /* MeloScoreApp.swift */; };
 		000000000000000000000068 /* LibraryModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000067 /* LibraryModels.swift */; };
 		00000000000000000000006A /* ScoreLibraryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000069 /* ScoreLibraryStore.swift */; };
@@ -11,9 +14,10 @@
 		00000000000000000000006E /* SidebarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000006D /* SidebarView.swift */; };
 		000000000000000000000070 /* FileBrowserView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000006F /* FileBrowserView.swift */; };
 		000000000000000000000072 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000071 /* Assets.xcassets */; };
-
 		000000000000000000000080 /* MSCZViewer in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000081 /* MSCZViewer */; };
 		000000000000000000000082 /* ScoreViewerScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000083 /* ScoreViewerScreen.swift */; };
+		B10000000000000000000001 /* NativeZIPExtractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000002 /* NativeZIPExtractor.swift */; };
+		B10000000000000000000003 /* NativeZIPInflater.c in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000004 /* NativeZIPInflater.c */; };
 		C20000000000000000000001 /* FontLibraryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000000000000000000002 /* FontLibraryStore.swift */; };
 		C20000000000000000000003 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000000000000000000004 /* SettingsView.swift */; };
 		C30000000000000000000001 /* SetlistLibraryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C30000000000000000000002 /* SetlistLibraryStore.swift */; };
@@ -21,13 +25,27 @@
 		D70000000000000000000001 /* SetlistSharingService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D70000000000000000000002 /* SetlistSharingService.swift */; };
 		E90000000000000000000001 /* LibraryMetadataStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E90000000000000000000002 /* LibraryMetadataStore.swift */; };
 		E90000000000000000000003 /* CoreData.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E90000000000000000000004 /* CoreData.framework */; };
-		B10000000000000000000001 /* NativeZIPExtractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000002 /* NativeZIPExtractor.swift */; };
-		B10000000000000000000003 /* NativeZIPInflater.c in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000004 /* NativeZIPInflater.c */; };
 		F10000000000000000000002 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000001 /* PrivacyInfo.xcprivacy */; };
 		F20000000000000000000001 /* LibraryAccessController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000002 /* LibraryAccessController.swift */; };
 		F30000000000000000000001 /* UnlockMeloScoreView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000002 /* UnlockMeloScoreView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		000000000000000000000065 /* MeloScoreApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloScoreApp.swift; sourceTree = "<group>"; };
+		000000000000000000000067 /* LibraryModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryModels.swift; sourceTree = "<group>"; };
+		000000000000000000000069 /* ScoreLibraryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScoreLibraryStore.swift; sourceTree = "<group>"; };
+		00000000000000000000006B /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		00000000000000000000006D /* SidebarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarView.swift; sourceTree = "<group>"; };
+		00000000000000000000006F /* FileBrowserView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileBrowserView.swift; sourceTree = "<group>"; };
+		000000000000000000000071 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		000000000000000000000075 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = SOURCE_ROOT; };
+		00000000000000000000007B /* MeloScore.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MeloScore.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		000000000000000000000081 /* MSCZViewer */ = {isa = PBXFileReference; lastKnownFileType = folder; path = MSCZViewer; sourceTree = "<group>"; };
 		000000000000000000000083 /* ScoreViewerScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScoreViewerScreen.swift; sourceTree = "<group>"; };
+		B10000000000000000000002 /* NativeZIPExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeZIPExtractor.swift; sourceTree = "<group>"; };
+		B10000000000000000000004 /* NativeZIPInflater.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = NativeZIPInflater.c; sourceTree = "<group>"; };
+		B10000000000000000000005 /* NativeZIPInflater.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = NativeZIPInflater.h; sourceTree = "<group>"; };
+		B10000000000000000000006 /* MeloScore-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "MeloScore-Bridging-Header.h"; sourceTree = "<group>"; };
 		C20000000000000000000002 /* FontLibraryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FontLibraryStore.swift; sourceTree = "<group>"; };
 		C20000000000000000000004 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		C30000000000000000000002 /* SetlistLibraryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetlistLibraryStore.swift; sourceTree = "<group>"; };
@@ -35,37 +53,176 @@
 		D70000000000000000000002 /* SetlistSharingService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetlistSharingService.swift; sourceTree = "<group>"; };
 		E90000000000000000000002 /* LibraryMetadataStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryMetadataStore.swift; sourceTree = "<group>"; };
 		E90000000000000000000004 /* CoreData.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreData.framework; path = System/Library/Frameworks/CoreData.framework; sourceTree = SDKROOT; };
-		B10000000000000000000002 /* NativeZIPExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeZIPExtractor.swift; sourceTree = "<group>"; };
-		B10000000000000000000004 /* NativeZIPInflater.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = NativeZIPInflater.c; sourceTree = "<group>"; };
-		B10000000000000000000005 /* NativeZIPInflater.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = NativeZIPInflater.h; sourceTree = "<group>"; };
-		B10000000000000000000006 /* MeloScore-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "MeloScore-Bridging-Header.h"; sourceTree = "<group>"; };
-		000000000000000000000065 /* MeloScoreApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloScoreApp.swift"; sourceTree = "<group>"; };
-		000000000000000000000067 /* LibraryModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LibraryModels.swift"; sourceTree = "<group>"; };
-		000000000000000000000069 /* ScoreLibraryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ScoreLibraryStore.swift"; sourceTree = "<group>"; };
-		00000000000000000000006B /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ContentView.swift"; sourceTree = "<group>"; };
-		00000000000000000000006D /* SidebarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SidebarView.swift"; sourceTree = "<group>"; };
-		00000000000000000000006F /* FileBrowserView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FileBrowserView.swift"; sourceTree = "<group>"; };
-		000000000000000000000071 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		F10000000000000000000001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
-		000000000000000000000075 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = SOURCE_ROOT; };
 		F20000000000000000000002 /* LibraryAccessController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryAccessController.swift; sourceTree = "<group>"; };
 		F30000000000000000000002 /* UnlockMeloScoreView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnlockMeloScoreView.swift; sourceTree = "<group>"; };
 		F40000000000000000000001 /* MeloScore.storekit */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = MeloScore.storekit; sourceTree = SOURCE_ROOT; };
-		A10000000000000000000003 = {isa = PBXGroup; children = (000000000000000000000076, 000000000000000000000075, F40000000000000000000001, E90000000000000000000004, A10000000000000000000004); sourceTree = "<group>"; };
-		000000000000000000000076 = {isa = PBXGroup; path = MeloScore; sourceTree = "<group>"; children = (000000000000000000000065, B10000000000000000000006, 000000000000000000000077, 000000000000000000000078, 000000000000000000000079, 00000000000000000000007A, F10000000000000000000001); };
-		000000000000000000000077 = {isa = PBXGroup; path = Models; sourceTree = "<group>"; children = (000000000000000000000067); };
-		000000000000000000000078 = {isa = PBXGroup; path = Services; sourceTree = "<group>"; children = (000000000000000000000069, F20000000000000000000002, B10000000000000000000002, B10000000000000000000004, B10000000000000000000005, C20000000000000000000002, C30000000000000000000002, D70000000000000000000002, E90000000000000000000002); };
-		000000000000000000000079 = {isa = PBXGroup; path = Views; sourceTree = "<group>"; children = (F30000000000000000000002, 00000000000000000000006B, 00000000000000000000006D, 00000000000000000000006F, 000000000000000000000083, C20000000000000000000004, C30000000000000000000004); };
-		00000000000000000000007A = {isa = PBXGroup; path = Resources; sourceTree = "<group>"; children = (000000000000000000000071, 000000000000000000000081); };
-		A10000000000000000000004 = {isa = PBXGroup; name = Products; children = (00000000000000000000007B); sourceTree = "<group>"; };
-		00000000000000000000007B /* MeloScore.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MeloScore.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		A10000000000000000000005 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (000000000000000000000066, 000000000000000000000068, 00000000000000000000006A, 00000000000000000000006C, 00000000000000000000006E, 000000000000000000000070, 000000000000000000000082, B10000000000000000000001, B10000000000000000000003, C20000000000000000000001, C20000000000000000000003, C30000000000000000000001, C30000000000000000000003, D70000000000000000000001, E90000000000000000000001, F20000000000000000000001, F30000000000000000000001); runOnlyForDeploymentPostprocessing = 0; };
-		A10000000000000000000006 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (000000000000000000000072, 000000000000000000000080, F10000000000000000000002); runOnlyForDeploymentPostprocessing = 0; };
-		A10000000000000000000007 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (E90000000000000000000003); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A10000000000000000000007 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E90000000000000000000003 /* CoreData.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		000000000000000000000076 /* MeloScore */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000065 /* MeloScoreApp.swift */,
+				B10000000000000000000006 /* MeloScore-Bridging-Header.h */,
+				000000000000000000000077 /* Models */,
+				000000000000000000000078 /* Services */,
+				000000000000000000000079 /* Views */,
+				00000000000000000000007A /* Resources */,
+				F10000000000000000000001 /* PrivacyInfo.xcprivacy */,
+			);
+			path = MeloScore;
+			sourceTree = "<group>";
+		};
+		000000000000000000000077 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000067 /* LibraryModels.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		000000000000000000000078 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000069 /* ScoreLibraryStore.swift */,
+				F20000000000000000000002 /* LibraryAccessController.swift */,
+				B10000000000000000000002 /* NativeZIPExtractor.swift */,
+				B10000000000000000000004 /* NativeZIPInflater.c */,
+				B10000000000000000000005 /* NativeZIPInflater.h */,
+				C20000000000000000000002 /* FontLibraryStore.swift */,
+				C30000000000000000000002 /* SetlistLibraryStore.swift */,
+				D70000000000000000000002 /* SetlistSharingService.swift */,
+				E90000000000000000000002 /* LibraryMetadataStore.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		000000000000000000000079 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				F30000000000000000000002 /* UnlockMeloScoreView.swift */,
+				00000000000000000000006B /* ContentView.swift */,
+				00000000000000000000006D /* SidebarView.swift */,
+				00000000000000000000006F /* FileBrowserView.swift */,
+				000000000000000000000083 /* ScoreViewerScreen.swift */,
+				C20000000000000000000004 /* SettingsView.swift */,
+				C30000000000000000000004 /* SetlistBrowserView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		00000000000000000000007A /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000071 /* Assets.xcassets */,
+				000000000000000000000081 /* MSCZViewer */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000003 = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000076 /* MeloScore */,
+				000000000000000000000075 /* Info.plist */,
+				F40000000000000000000001 /* MeloScore.storekit */,
+				E90000000000000000000004 /* CoreData.framework */,
+				A10000000000000000000004 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A10000000000000000000004 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				00000000000000000000007B /* MeloScore.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A10000000000000000000002 /* MeloScore */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A10000000000000000000009 /* Build configuration list for PBXNativeTarget "MeloScore" */;
+			buildPhases = (
+				A10000000000000000000005 /* Sources */,
+				A10000000000000000000007 /* Frameworks */,
+				A10000000000000000000006 /* Resources */,
+				A1000000000000000000000E /* Build SpessaSynth local audio engine */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MeloScore;
+			productName = MeloScore;
+			productReference = 00000000000000000000007B /* MeloScore.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A10000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 2730;
+				TargetAttributes = {
+					A10000000000000000000002 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = A10000000000000000000008 /* Build configuration list for PBXProject "MeloScore" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = A10000000000000000000003;
+			productRefGroup = A10000000000000000000004 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A10000000000000000000002 /* MeloScore */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A10000000000000000000006 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000000072 /* Assets.xcassets in Resources */,
+				000000000000000000000080 /* MSCZViewer in Resources */,
+				F10000000000000000000002 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
 		A1000000000000000000000E /* Build SpessaSynth local audio engine */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
-			files = ();
+			files = (
+			);
 			inputPaths = (
 				"$(SRCROOT)/Scripts/build-spessasynth.sh",
 				"$(SRCROOT)/MeloScore/Resources/MSCZViewer/vendor/MS-Basic-LICENSE.txt",
@@ -85,87 +242,219 @@
 			shellPath = /bin/bash;
 			shellScript = "bash \"${SRCROOT}/Scripts/build-spessasynth.sh\"";
 		};
+/* End PBXShellScriptBuildPhase section */
 
-		A10000000000000000000002 /* MeloScore */ = {isa = PBXNativeTarget; buildConfigurationList = A10000000000000000000009; buildPhases = (A10000000000000000000005, A10000000000000000000007, A10000000000000000000006, A1000000000000000000000E); buildRules = (); dependencies = (); name = MeloScore; productName = MeloScore; productReference = 00000000000000000000007B; productType = "com.apple.product-type.application"; };
-		A10000000000000000000001 = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 1600; TargetAttributes = {A10000000000000000000002 = {CreatedOnToolsVersion = 16.0; }; }; }; buildConfigurationList = A10000000000000000000008; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base); mainGroup = A10000000000000000000003; productRefGroup = A10000000000000000000004; projectDirPath = ""; projectRoot = ""; targets = (A10000000000000000000002); };
-		A1000000000000000000000A /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {
+/* Begin PBXSourcesBuildPhase section */
+		A10000000000000000000005 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000000066 /* MeloScoreApp.swift in Sources */,
+				000000000000000000000068 /* LibraryModels.swift in Sources */,
+				00000000000000000000006A /* ScoreLibraryStore.swift in Sources */,
+				00000000000000000000006C /* ContentView.swift in Sources */,
+				00000000000000000000006E /* SidebarView.swift in Sources */,
+				000000000000000000000070 /* FileBrowserView.swift in Sources */,
+				000000000000000000000082 /* ScoreViewerScreen.swift in Sources */,
+				B10000000000000000000001 /* NativeZIPExtractor.swift in Sources */,
+				B10000000000000000000003 /* NativeZIPInflater.c in Sources */,
+				C20000000000000000000001 /* FontLibraryStore.swift in Sources */,
+				C20000000000000000000003 /* SettingsView.swift in Sources */,
+				C30000000000000000000001 /* SetlistLibraryStore.swift in Sources */,
+				C30000000000000000000003 /* SetlistBrowserView.swift in Sources */,
+				D70000000000000000000001 /* SetlistSharingService.swift in Sources */,
+				E90000000000000000000001 /* LibraryMetadataStore.swift in Sources */,
+				F20000000000000000000001 /* LibraryAccessController.swift in Sources */,
+				F30000000000000000000001 /* UnlockMeloScoreView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		A1000000000000000000000A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
-				SDKROOT = "iphoneos";
-				IPHONEOS_DEPLOYMENT_TARGET = "17.0";
-				SWIFT_VERSION = "5.0";
-				SWIFT_OBJC_BRIDGING_HEADER = "MeloScore/MeloScore-Bridging-Header.h";
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 8X2P7262N4;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
-				DEBUG_INFORMATION_FORMAT = "dwarf";
-				GCC_C_LANGUAGE_STANDARD = "gnu17";
-				GCC_OPTIMIZATION_LEVEL = "0";
-				MTL_ENABLE_DEBUG_INFO = "INCLUDE_SOURCE";
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				ONLY_ACTIVE_ARCH = YES;
-			}; name = Debug; };
-		A1000000000000000000000B /* Release */ = {isa = XCBuildConfiguration; buildSettings = {
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = "MeloScore/MeloScore-Bridging-Header.h";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		A1000000000000000000000B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
-				SDKROOT = "iphoneos";
-				IPHONEOS_DEPLOYMENT_TARGET = "17.0";
-				SWIFT_VERSION = "5.0";
-				SWIFT_OBJC_BRIDGING_HEADER = "MeloScore/MeloScore-Bridging-Header.h";
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				GCC_C_LANGUAGE_STANDARD = "gnu17";
-				SWIFT_COMPILATION_MODE = "wholemodule";
+				DEVELOPMENT_TEAM = 8X2P7262N4;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OBJC_BRIDGING_HEADER = "MeloScore/MeloScore-Bridging-Header.h";
+				SWIFT_VERSION = 5.0;
 				VALIDATE_PRODUCT = YES;
-			}; name = Release; };
-		A1000000000000000000000C /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {
-				CODE_SIGN_STYLE = "Automatic";
-				CURRENT_PROJECT_VERSION = "118";
-				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = "Info.plist";
-				INFOPLIST_EXPAND_BUILD_SETTINGS = YES;
-				EXECUTABLE_NAME = "$(PRODUCT_NAME)";
-				IPHONEOS_DEPLOYMENT_TARGET = "17.0";
-				PRODUCT_BUNDLE_IDENTIFIER = "com.app.cch.meloscore";
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				OTHER_LDFLAGS = "$(inherited) -lz";
-				SDKROOT = "iphoneos";
-				SUPPORTED_PLATFORMS = ("iphoneos", "iphonesimulator");
-				SWIFT_VERSION = "5.0";
-				TARGETED_DEVICE_FAMILY = "2";
-				VERSIONING_SYSTEM = "apple-generic";
-				MARKETING_VERSION = "1.7.3";
-				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+			};
+			name = Release;
+		};
+		A1000000000000000000000C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = MeloScoreIcon;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 123;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 8X2P7262N4;
 				ENABLE_PREVIEWS = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				EXECUTABLE_NAME = "$(PRODUCT_NAME)";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_EXPAND_BUILD_SETTINGS = YES;
+				INFOPLIST_FILE = Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.7.3;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lz",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.app.cch.meloscore;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
-				DEBUG_INFORMATION_FORMAT = "dwarf";
-				ENABLE_TESTABILITY = YES;
-			}; name = Debug; };
-		A1000000000000000000000D /* Release */ = {isa = XCBuildConfiguration; buildSettings = {
-				CODE_SIGN_STYLE = "Automatic";
-				CURRENT_PROJECT_VERSION = "118";
-				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = "Info.plist";
-				INFOPLIST_EXPAND_BUILD_SETTINGS = YES;
-				EXECUTABLE_NAME = "$(PRODUCT_NAME)";
-				IPHONEOS_DEPLOYMENT_TARGET = "17.0";
-				PRODUCT_BUNDLE_IDENTIFIER = "com.app.cch.meloscore";
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				OTHER_LDFLAGS = "$(inherited) -lz";
-				SDKROOT = "iphoneos";
-				SUPPORTED_PLATFORMS = ("iphoneos", "iphonesimulator");
-				SWIFT_VERSION = "5.0";
-				TARGETED_DEVICE_FAMILY = "2";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 2;
 				VERSIONING_SYSTEM = "apple-generic";
-				MARKETING_VERSION = "1.7.3";
-				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+			};
+			name = Debug;
+		};
+		A1000000000000000000000D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = MeloScoreIcon;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 123;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 8X2P7262N4;
 				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				EXECUTABLE_NAME = "$(PRODUCT_NAME)";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_EXPAND_BUILD_SETTINGS = YES;
+				INFOPLIST_FILE = Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.7.3;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lz",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.app.cch.meloscore;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-			}; name = Release; };
-		A10000000000000000000008 = {isa = XCConfigurationList; buildConfigurations = (A1000000000000000000000A, A1000000000000000000000B); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
-		A10000000000000000000009 = {isa = XCConfigurationList; buildConfigurations = (A1000000000000000000000C, A1000000000000000000000D); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 2;
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A10000000000000000000008 /* Build configuration list for PBXProject "MeloScore" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1000000000000000000000A /* Debug */,
+				A1000000000000000000000B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A10000000000000000000009 /* Build configuration list for PBXNativeTarget "MeloScore" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1000000000000000000000C /* Debug */,
+				A1000000000000000000000D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
 	};
-	rootObject = A10000000000000000000001;
+	rootObject = A10000000000000000000001 /* Project object */;
 }

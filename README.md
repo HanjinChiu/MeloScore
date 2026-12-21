@@ -1,9 +1,9 @@
-# MeloScore — V1.7.3 (Build 118)
+# MeloScore — V1.7.3 (Build 123)
 
 MeloScore is a native iPadOS music score library and viewer. Organise scores into folders and setlists, view MuseScore-derived scores and documents, annotate with Apple Pencil or your finger, and share setlists with other musicians.
 
 **Current version:** 1.7.3  
-**Current build:** 118  
+**Current build:** 123  
 **Minimum deployment target:** iPadOS 17.0  
 **Bundle identifier:** `com.app.cch.meloscore`
 
@@ -18,15 +18,14 @@ MeloScore is a native iPadOS music score library and viewer. Organise scores int
 - **Import:** Import supported files, folders, and ZIP archives while preserving folder structure.
 - **Reading layouts:** Use single-page or two-page viewing layouts where supported.
 
-## Latest update — V1.7.3 Build 118
+## Latest update — V1.7.3 Build 123
 
-- Registered TIFF (`.tif` / `.tiff`) as an iPadOS document type for Files and Open In hand-off.
-- Added MeloScore Lite with a two-physical-file Score Library limit across supported score and document formats, folders, Trash, Shared Setlists, and copied Shared Scores.
-- Added a one-time non-consumable StoreKit purchase to unlock MeloScore, with restore and Family Sharing support when enabled for the App Store Connect product.
-- Added an Xcode StoreKit configuration and Debug-only access overrides for purchase and quota testing.
-- Retained the Build 117 annotation-coordinate and PDF page-turn behavior.
+- Try to start Web Audio directly from the native iOS playback button first.
+- Show an in-WebView **Click to play** fallback only when the native activation attempt does not resume AudioContext within the grace period or is rejected.
+- Keep the existing shared AudioContext from Build 122, so playback and metronome continue to use the same audio engine.
+- Remove the fallback automatically when native activation succeeds, avoiding a brief overlay flash on supported iPadOS versions.
 
-See `CHANGELOG-V1.7.3-Build-118.md` for the build-specific notes and `IAP-SETUP.md` for the App Store Connect and testing setup.
+See `CHANGELOG-V1.7.3-Build-123.md` for the build-specific notes and `IAP-SETUP.md` for the App Store Connect and testing setup.
 
 ## Supported file formats
 
