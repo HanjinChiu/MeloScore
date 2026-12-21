@@ -1,0 +1,22 @@
+Vendored dependencies in MSCZViewer/vendor
+
+Package / component                    Version     License       Local notice
+pako                                   1.0.11      MIT           Pako-LICENSE.txt
+fontkit                                2.0.4       MIT           Fontkit-LICENSE.txt
+restructure                            3.0.2       MIT           restructure-LICENSE
+@swc/helpers                           0.5.17      Apache-2.0    @swc-helpers-LICENSE
+fast-deep-equal                        3.1.3       MIT           fast-deep-equal-LICENSE
+unicode-properties                     1.4.1       MIT           unicode-properties-LICENSE
+unicode-trie                           2.0.0       MIT           unicode-trie-LICENSE
+clone                                  2.1.2       MIT           clone-LICENSE
+dfa                                    1.2.0       MIT           dfa-LICENSE.txt
+tiny-inflate                           1.0.3       MIT           tiny-inflate-LICENSE
+brotli                                 1.3.3       MIT           brotli-LICENSE.txt
+base64-js                              1.5.1       MIT           base64-js-LICENSE.txt
+tslib                                  bundled     0BSD          tslib-LICENSE.txt
+
+The fontkit 2.0.4 browser bundle includes its direct dependencies and the
+base64-js dependency used by brotli's browser dictionary decoder. The listed
+local notices preserve the applicable license texts and copyright attributions.
+See the repository-root THIRD-PARTY-LICENSES.md for the broader project,
+font, SoundFont, and build-time dependency inventory.

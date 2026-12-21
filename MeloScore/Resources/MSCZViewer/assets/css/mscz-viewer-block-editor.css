@@ -1,0 +1,45 @@
+.mscz-viewer-block-editor {
+    box-sizing: border-box;
+    min-height: 124px;
+    border: 1px solid #dcdcde;
+    border-radius: 6px;
+    padding: 16px;
+    background: #fff;
+}
+.mscz-viewer-block-editor .components-placeholder {
+    min-height: 150px;
+    padding: 20px;
+}
+.mscz-viewer-block-editor .components-placeholder__instructions {
+    max-width: 560px;
+}
+.mscz-viewer-block-selected {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    min-height: 88px;
+}
+.mscz-viewer-block-file-icon {
+    display: flex;
+    width: 48px;
+    height: 48px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: #f0f0f1;
+    color: #1e1e1e;
+    font-size: 30px;
+}
+.mscz-viewer-block-file-details {
+    display: flex;
+    flex: 1 1 220px;
+    min-width: 180px;
+    flex-direction: column;
+    gap: 4px;
+    overflow-wrap: anywhere;
+}
+.mscz-viewer-block-file-details span {
+    color: #757575;
+    font-size: 12px;
+}

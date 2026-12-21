@@ -1,0 +1,27 @@
+MScore and MScore Text fonts
+============================
+
+MScore (formerly Emmentaler) is derived from the LilyPond feta font and was
+copied from MuseScore Studio's fonts/mscore resources.
+
+License: GNU General Public License version 3 or later, with Font-exception-2.0
+(GPL-3.0-or-later WITH Font-exception-2.0).
+
+The full GNU GPL version 3 text is included in:
+  MeloScore/Resources/MSCZViewer/LICENSE
+
+Font-exception-2.0:
+
+As a special exception, if you create a document which uses this font, and
+embed this font or unaltered portions of this font into the document, this
+font does not by itself cause the resulting document to be covered by the
+GNU General Public License. This exception does not however invalidate any
+other reasons why the document might be covered by the GNU General Public
+License. If you modify this font, you may extend this exception to your
+version of the font, but you are not obligated to do so. If you do not wish
+to do so, delete this exception statement from your version.
+
+Upstream license identification:
+  MuseScore base music font package metadata identifies this font as
+  GPL-3.0-or-later WITH Font-exception-2.0.
+  https://packages.fedoraproject.org/pkgs/musescore/mscore-fonts/

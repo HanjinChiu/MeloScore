@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>MSCZ Score Viewer</title>
+  <link rel="stylesheet" href="./mscz-viewer-notation.css">
+  <style>
+    html, body {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: #f2f3f5;
+      color: #171717;
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior: none;
+    }
+    body { position: fixed; inset: 0; }
+    #notation {
+      box-sizing: border-box;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      padding: 0;
+      overflow: hidden;
+      background: #f2f3f5;
+    }
+    #notation.mscz-viewer-notation { overflow: hidden; }
+    /* Native iPad layout: one complete score page is fitted into the usable
+       viewport. Page changes are handled by the native controls, not scrolling. */
+    #notation .mscz-viewer-score {
+      box-sizing: border-box;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      padding: 0px 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: #f2f3f5;
+    }
+    #notation .mscz-viewer-score > .mscz-page-sheet {
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+    #notation .mscz-viewer-score .mscz-page-cell {
+      box-sizing: border-box;
+      display: flex;
+      flex: 1 1 0;
+      align-items: center;
+      justify-content: center;
+      width: 0;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, .13);
+    }
+    #notation .mscz-viewer-score .mscz-page-cell > svg {
+      display: block;
+      flex: 0 0 auto;
+      width: auto;
+      height: auto;
+      max-width: none;
+      max-height: none;
+      background: transparent;
+    }
+    #notation .mscz-viewer-score .mscz-page-single .mscz-page-cell {
+      flex: 0 1 100%;
+      width: 100%;
+    }
+    #notation .mscz-viewer-score .mscz-page-left-only {
+      justify-content: flex-start;
+    }
+    #notation .mscz-viewer-score .mscz-page-left-only .mscz-page-cell {
+      flex: 0 0 calc(50% - 5px);
+      width: calc(50% - 5px);
+    }
+    #notation .mscz-viewer-score > .mscz-page-turn-stage {
+      position: relative;
+      box-sizing: border-box;
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+    #notation .mscz-viewer-score > .mscz-page-turn-stage > .mscz-page-sheet {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+    #notation .mscz-viewer-score > .mscz-page-turn-stage > .mscz-page-turn-incoming {
+      z-index: 2;
+    }
+    #notation .mscz-page-turn-stage > .mscz-page-turn-incoming-forward {
+      animation: msczPageIncomingForward 300ms cubic-bezier(0, 0, .58, 1) both;
+    }
+    #notation .mscz-page-turn-stage > .mscz-page-turn-outgoing-forward {
+      animation: msczPageOutgoingForward 300ms cubic-bezier(0, 0, .58, 1) both;
+    }
+    #notation .mscz-page-turn-stage > .mscz-page-turn-incoming-backward {
+      animation: msczPageIncomingBackward 300ms cubic-bezier(0, 0, .58, 1) both;
+    }
+    #notation .mscz-page-turn-stage > .mscz-page-turn-outgoing-backward {
+      animation: msczPageOutgoingBackward 300ms cubic-bezier(0, 0, .58, 1) both;
+    }
+    @keyframes msczPageIncomingForward { from { transform: translateX(100%); } to { transform: translateX(0); } }
+    @keyframes msczPageOutgoingForward { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+    @keyframes msczPageIncomingBackward { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+    @keyframes msczPageOutgoingBackward { from { transform: translateX(0); } to { transform: translateX(100%); } }
+    #notation .native-viewer-status {
+      margin: 28px auto;
+      max-width: 560px;
+      padding: 18px;
+      color: #555;
+      font: 16px -apple-system, BlinkMacSystemFont, sans-serif;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+    #notation .native-viewer-error {
+      color: #a32020;
+      background: #fff4f3;
+      border: 1px solid #edc4c0;
+      border-radius: 12px;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+  <main id="notation" aria-label="Score notation"></main>
+  <script src="./vendor/pako.min.js"></script>
+  <script src="./vendor/fontkit.bundle.js"></script>
+  <script>
+    // Disable browser-level pinch zoom as a second guard alongside WKWebView's
+    // native UIScrollView pinch recognizer being disabled by the Swift host.
+    document.addEventListener("touchstart", function (event) {
+      if (event.touches && event.touches.length > 1) event.preventDefault();
+    }, { passive: false });
+    document.addEventListener("gesturestart", function (event) {
+      event.preventDefault();
+    }, { passive: false });
+
+    // Keep this as a classic script: dynamic import() catches module/MIME/CORS
+    // failures and reports them to Swift instead of leaving a blank WKWebView.
+    (function () {
+      const host = document.getElementById("notation");
+      let viewer = null;
+      let isBootstrapping = true;
+
+      function sendState(payload) {
+        try { window.webkit?.messageHandlers?.viewerState?.postMessage(payload); } catch (_) { }
+      }
+
+      function showBootstrapError(error) {
+        isBootstrapping = false;
+        const message = error?.message || String(error || "Unknown error");
+        host.innerHTML = "";
+        const panel = document.createElement("div");
+        panel.className = "native-viewer-status native-viewer-error";
+        panel.textContent = "MSCZ Viewer JavaScript failed to load: " + message;
+        host.appendChild(panel);
+        sendState({ type: "error", message: "JavaScript viewer failed to load: " + message });
+      }
+
+      // Do not treat every early resource error / unhandled promise as a fatal
+      // viewer boot error. The score engine can make optional requests while it
+      // starts; only the module import rejection below is a fatal bootstrap error.
+
+      host.innerHTML = '<div class="native-viewer-status">Starting score engine…</div>';
+
+      import("./mscz-viewer-notation.js")
+        .then(function (module) {
+          const applyMSCZViewerNotation = module.default;
+          if (typeof applyMSCZViewerNotation !== "function") {
+            throw new Error("The notation module does not export a default viewer function");
+          }
+          isBootstrapping = false;
+
+          window.openScoreFromNative = async function (fileID, filename, initialTranspositionSemitones, initialPageNumber) {
+            try {
+              host.textContent = "Reading score…";
+              const scoreFilesBase64 = await window.webkit.messageHandlers.scoreFile.postMessage({ id: fileID });
+              if (viewer) {
+                viewer.destroy();
+                viewer = null;
+              }
+              const nativeFonts = window.nativeScoreFontConfig || {};
+              viewer = await applyMSCZViewerNotation(host, "native-score://" + encodeURIComponent(filename), {
+                fontsUrl: new URL("./fonts/", document.baseURI).href,
+                textFontFamily: nativeFonts.fallbackFamily || "jf open 粉圓 2.1",
+                uploadedFonts: Array.isArray(nativeFonts.uploadedFonts) ? nativeFonts.uploadedFonts : [],
+                scoreFilesBase64: scoreFilesBase64,
+                credentials: "omit",
+                soundFontCredentials: "omit",
+                playbackVolumeDb: -7,
+                offlineBasicSynth: false,
+                showMenu: false,
+                fitToViewport: true,
+                onPageWillChange: function (fromPage, toPage, pages, api) {
+                  sendState({ type: "pageWillChange", fromPage: fromPage, page: toPage, pages: pages,
+                    pageEnd: api && api.displayPageEnd ? api.displayPageEnd : toPage });
+                },
+                onPageTransitionStart: function (page, pages, direction, api) {
+                  sendState({ type: "pageTransitionStarted", page: page, pages: pages, direction: direction,
+                    pageEnd: api && api.displayPageEnd ? api.displayPageEnd : page });
+                },
+                onPageChange: function (page, pages, api) {
+                  sendState({ type: "page", page: page, pages: pages,
+                    pageEnd: api && api.displayPageEnd ? api.displayPageEnd : page });
+                },
+                onPageRendered: function (page, pages, api) {
+                  sendState({ type: "pageRendered", page: page, pages: pages,
+                    pageEnd: api && api.displayPageEnd ? api.displayPageEnd : page });
+                  sendState({ type: "scorePageLayout", rects: api && api.getVisiblePageRects ? api.getVisiblePageRects() : [] });
+                },
+                onTranspositionChange: function (semitones) {
+                  sendState({ type: "transposition", semitones: semitones });
+                },
+                onPlaybackStateChange: function (status, state) {
+                  sendState({
+                    type: "playback",
+                    status: status,
+                    barNumber: state && state.barNumber,
+                    maxBar: state && state.maxBar
+                  });
+                },
+              });
+              // First let MuseScore parse, lay out and render the untouched source score.
+              // Only after the original score is fully ready do we read/apply the setlist
+              // Saved Key. This keeps Saved Key processing separate from MSCZ decoding and
+              // avoids making the initial render depend on transposition succeeding.
+              const requestedOffset = Math.max(-11, Math.min(11, Math.trunc(Number(initialTranspositionSemitones) || 0)));
+              let transpositionApplied = requestedOffset === 0;
+              if (requestedOffset !== 0) {
+                try {
+                  transpositionApplied = viewer.setTransposition(requestedOffset) === true;
+                  if (!transpositionApplied) {
+                    throw new Error("The score engine did not apply the requested Saved Key.");
+                  }
+                } catch (transpositionError) {
+                  // Keep the successfully rendered original score visible even when an
+                  // unsupported score-specific transposition cannot be applied.
+                  console.error("Saved Key could not be applied after the original score rendered:", transpositionError);
+                  sendState({
+                    type: "transpositionWarning",
+                    requestedSemitones: requestedOffset,
+                    message: transpositionError?.message || String(transpositionError)
+                  });
+                }
+              }
+              // Apply the requested page after the saved-key layout pass so returning to
+              // a previous setlist track reliably opens its final page.
+              const requestedPage = Math.trunc(Number(initialPageNumber) || 1);
+              viewer.goToPage(requestedPage < 1 ? viewer.pageCount : requestedPage);
+              // Give WebKit two frames to commit the final (Saved Key) SVG to the
+              // off-screen preload view before Native reports the viewer as ready.
+              await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+              window.nativeViewer = viewer;
+              sendState({
+                type: "ready",
+                page: viewer.currentPage,
+                pageEnd: viewer.displayPageEnd,
+                pages: viewer.pageCount,
+                transpositionSemitones: viewer.transpositionSemitones,
+                transpositionApplied: transpositionApplied,
+                tempoBpm: viewer.tempoBpm,
+                originalTempoBpm: viewer.originalTempoBpm,
+                playbackStatus: viewer.playbackStatus,
+                currentBar: viewer.currentBar,
+                maximumBar: viewer.measureCount
+              });
+              return true;
+            } catch (error) {
+              const message = error?.message || String(error);
+              host.textContent = "Score failed to load: " + message;
+              sendState({ type: "error", message: message });
+              return false;
+            }
+          };
+
+          window.webkit?.messageHandlers?.viewerBridgeReady?.postMessage({ ready: true });
+        })
+        .catch(showBootstrapError);
+    })();
+  </script>
+</body>
+</html>

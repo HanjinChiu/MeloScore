@@ -1,0 +1,27 @@
+{
+  "identifier": "B8B6A0D1",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "4.99",
+      "familyShareable": true,
+      "internalID": "11800001",
+      "localizations": [
+        {
+          "description": "Unlock all MeloScore features with a one-time purchase.",
+          "displayName": "Unlock MeloScore",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.app.cch.meloscore.fullunlock",
+      "referenceName": "Unlock MeloScore",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {},
+  "subscriptionGroups": [],
+  "version": {
+    "major": 1,
+    "minor": 1
+  }
+}

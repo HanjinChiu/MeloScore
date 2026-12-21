@@ -1,0 +1,725 @@
+.mscz-viewer-notation {
+  --mscz-viewer-menu-top: 15px;
+  --mscz-viewer-menu-left: 50%;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  color: #171717;
+  background: #f2f3f5;
+  line-height: normal;
+  overflow: hidden;
+}
+
+/* The toolbar floats inside the reserved top page margin and does not push the score down. */
+.mscz-viewer-toolbar {
+  position: absolute;
+  z-index: 20;
+  top: calc(var(--mscz-viewer-menu-top) - 10px);
+  left: 50%;
+  right: auto;
+  margin-left: 0;
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 3px;
+  width: max-content;
+  max-width: calc(100% - 16px);
+  min-height: 34px;
+  box-sizing: border-box;
+  /* Balanced whitespace between controls and the toolbar frame. */
+  padding: 7px 13px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  border: 1px solid rgba(0, 0, 0, .13);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, .94);
+  box-shadow: 0 1px 5px rgba(0, 0, 0, .10);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  line-height: 1;
+  white-space: nowrap;
+}
+.mscz-viewer-toolbar::-webkit-scrollbar { display: none; }
+
+.mscz-viewer-toolbar .btn-tool {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 30px;
+  height: 29px;
+  min-width: 30px;
+  margin: 0;
+  padding: 3px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: #222;
+  font: inherit;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.mscz-viewer-toolbar .btn-tool:not(:disabled):hover {
+  border-color: rgba(0, 0, 0, .12);
+  background: rgba(0, 0, 0, .055);
+}
+.mscz-viewer-toolbar .btn-tool:focus-visible,
+.mscz-viewer-toolbar input:focus-visible {
+  outline: 2px solid #3977c3;
+  outline-offset: 1px;
+}
+.mscz-viewer-toolbar .btn-tool:disabled {
+  opacity: .34;
+  cursor: not-allowed;
+}
+.mscz-viewer-toolbar .btn-tool svg {
+  display: block;
+  width: 19px;
+  height: 19px;
+}
+.mscz-viewer-toolbar .symbol-btn { font-family: "Times New Roman", "Noto Serif", serif; }
+.mscz-viewer-toolbar .mscz-viewer-accidental-label {
+  display: block;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1;
+}
+.mscz-viewer-toolbar .mscz-viewer-bar-label {
+  flex: 0 0 auto;
+  margin: 0 0 0 1px;
+  padding: 0;
+  color: #333;
+  font: 13px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
+  user-select: none;
+}
+.mscz-viewer-toolbar .mscz-viewer-bar-input {
+  box-sizing: border-box;
+  flex: 0 0 52px;
+  width: 52px;
+  height: 27px;
+  margin: 0 1px 0 0;
+  padding: 1px 3px;
+  border: 1px solid rgba(0, 0, 0, .25);
+  border-radius: 5px;
+  background: #fff;
+  color: #111;
+  font: 13px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+  text-align: center;
+}
+.mscz-viewer-toolbar .mscz-viewer-bar-input:disabled {
+  opacity: .42;
+  cursor: not-allowed;
+}
+/*
+ * The BPM control shares the same button frame as every other toolbar button.
+ * Only its content width and typography differ; border, radius, shadow, focus,
+ * hover, active and disabled states all come from the common .btn-tool rules.
+ */
+.mscz-viewer-toolbar .mscz-viewer-tempo-button {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 74px;
+  gap: 3px;
+  padding: 3px 7px;
+  font: 700 17px/1 Georgia, "Times New Roman", serif;
+  white-space: nowrap;
+}
+.mscz-viewer-tempo-note {
+  font-size: 22px;
+  line-height: .9;
+}
+.mscz-viewer-tempo-equals {
+  font: 600 15px/1 Arial, sans-serif;
+}
+.mscz-viewer-tempo-value {
+  min-width: 2ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.mscz-viewer-tempo-popover {
+  position: absolute;
+  z-index: 2147483002;
+  box-sizing: border-box;
+  width: min(292px, calc(100% - 16px));
+  padding: 11px 12px 10px;
+  border: 1px solid rgba(0, 0, 0, .18);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, .98);
+  box-shadow: 0 5px 22px rgba(0, 0, 0, .20);
+  color: #222;
+  font: 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
+  white-space: normal;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.mscz-viewer-tempo-popover[hidden] { display: none !important; }
+.mscz-viewer-tempo-popover-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+.mscz-viewer-tempo-readout {
+  color: #555;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.mscz-viewer-tempo-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mscz-viewer-tempo-edge {
+  flex: 0 0 auto;
+  color: #666;
+  font-size: 12px;
+}
+.mscz-viewer-tempo-slider {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 70px;
+  margin: 0;
+  padding: 0;
+  accent-color: #333;
+  cursor: pointer;
+}
+.mscz-viewer-tempo-reset {
+  display: inline-flex;
+  flex: 0 0 30px;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  padding: 5px;
+  border: 1px solid rgba(0, 0, 0, .18);
+  border-radius: 6px;
+  background: #fff;
+  color: #333;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.mscz-viewer-tempo-reset svg { display: block; width: 18px; height: 18px; }
+.mscz-viewer-tempo-reset:not(:disabled):hover { background: #f3f3f3; }
+.mscz-viewer-tempo-reset:disabled { opacity: .35; cursor: not-allowed; }
+
+.mscz-viewer-menu-divider {
+  display: inline-block;
+  flex: 0 0 1px;
+  width: 1px;
+  height: 21px;
+  margin: 0 3px;
+  background: #d2d2d2;
+}
+.mscz-viewer-pagination {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 3px;
+}
+.mscz-viewer-toolbar .nav-btn {
+  width: 26px;
+  min-width: 26px;
+  font: 24px/1 Arial, sans-serif;
+}
+.mscz-viewer-toolbar .page-indicator {
+  display: inline-block;
+  min-width: 82px;
+  color: #555;
+  font: 12px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
+  text-align: center;
+  user-select: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.mscz-viewer-score {
+  width: 100%;
+  min-width: 0;
+  line-height: 0;
+  background: #f2f3f5;
+}
+.mscz-viewer-score > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  margin: 0 auto;
+  background: #fff;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, .13);
+}
+
+/*
+ * A page turn is a two-sheet horizontal slide: the current page leaves while
+ * the new page enters. The stage clips both SVGs to the score viewport.
+ */
+.mscz-page-turn-stage {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  line-height: 0;
+}
+.mscz-viewer-score > .mscz-page-turn-stage > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  margin: 0 auto;
+  background: #fff;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, .13);
+}
+.mscz-page-turn-stage > svg.mscz-page-turn-outgoing-forward,
+.mscz-page-turn-stage > svg.mscz-page-turn-outgoing-backward {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  pointer-events: none;
+  will-change: transform;
+}
+.mscz-page-turn-stage > svg.mscz-page-turn-incoming {
+  position: relative;
+  z-index: 2;
+  will-change: transform;
+}
+/*
+ * Match the PDF viewer's UIView.animate(withDuration: 0.30, .curveEaseOut)
+ * so incoming and outgoing MSCZ pages move at the same pace as PDF pages.
+ * cubic-bezier(0, 0, 0.58, 1) is the CSS ease-out curve equivalent.
+ */
+.mscz-page-turn-stage > svg.mscz-page-turn-incoming-forward {
+  animation: msczPageIncomingForward 300ms cubic-bezier(0, 0, 0.58, 1) both;
+}
+.mscz-page-turn-stage > svg.mscz-page-turn-outgoing-forward {
+  animation: msczPageOutgoingForward 300ms cubic-bezier(0, 0, 0.58, 1) both;
+}
+.mscz-page-turn-stage > svg.mscz-page-turn-incoming-backward {
+  animation: msczPageIncomingBackward 300ms cubic-bezier(0, 0, 0.58, 1) both;
+}
+.mscz-page-turn-stage > svg.mscz-page-turn-outgoing-backward {
+  animation: msczPageOutgoingBackward 300ms cubic-bezier(0, 0, 0.58, 1) both;
+}
+@keyframes msczPageIncomingForward {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+@keyframes msczPageOutgoingForward {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}
+@keyframes msczPageIncomingBackward {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+@keyframes msczPageOutgoingBackward {
+  from { transform: translateX(0); }
+  to { transform: translateX(100%); }
+}
+/* Keep page-turn timing in sync with PDF: PDFKit's page animation does not
+ * shorten this transition when the WebKit prefers-reduced-motion media query
+ * is active. */
+.mscz-viewer-score-loading,
+.mscz-viewer-score-error {
+  box-sizing: border-box;
+  min-height: 7rem;
+  padding: 3.5rem 1rem 1rem;
+  color: #555;
+  background: #fafafa;
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  text-align: center;
+}
+.mscz-viewer-score-error {
+  color: #a40000;
+  background: #fff5f5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/*
+ * Fullscreen uses one viewport-sized frame. The toolbar is overlaid on top of
+ * the score's existing top margin (it does not create a new row), while the
+ * score itself occupies and scrolls inside the complete frame.
+ */
+.mscz-viewer-notation:fullscreen,
+.mscz-viewer-notation:-webkit-full-screen,
+.mscz-viewer-notation.mscz-viewer-is-fullscreen {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483000 !important;
+  display: block !important;
+  box-sizing: border-box !important;
+  width: 100vw !important;
+  min-width: 0 !important;
+  height: 100vh !important;
+  height: var(--mscz-viewer-fullscreen-height, 100dvh) !important;
+  min-height: 0 !important;
+  max-height: var(--mscz-viewer-fullscreen-height, 100dvh) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  overscroll-behavior: none;
+  touch-action: pan-y pinch-zoom;
+  background: #f2f3f5 !important;
+}
+.mscz-viewer-notation:fullscreen > .mscz-viewer-toolbar,
+.mscz-viewer-notation:-webkit-full-screen > .mscz-viewer-toolbar,
+.mscz-viewer-notation.mscz-viewer-is-fullscreen > .mscz-viewer-toolbar {
+  position: absolute !important;
+  top: calc(var(--mscz-viewer-menu-top, 15px) - 10px) !important;
+  right: auto !important;
+  bottom: auto !important;
+  left: 50% !important;
+  align-self: auto !important;
+  flex: none !important;
+  width: max-content !important;
+  max-width: calc(100% - 16px) !important;
+  margin: 0 !important;
+  transform: translateX(-50%) !important;
+  z-index: 2147483001 !important;
+}
+.mscz-viewer-notation:fullscreen > .mscz-viewer-score,
+.mscz-viewer-notation:-webkit-full-screen > .mscz-viewer-score,
+.mscz-viewer-notation.mscz-viewer-is-fullscreen > .mscz-viewer-score {
+  position: absolute !important;
+  inset: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-height: 100% !important;
+  padding: var(--mscz-viewer-fullscreen-score-inset, 48px) 5px 5px !important;
+  overflow: hidden !important;
+  overscroll-behavior: none;
+  -webkit-overflow-scrolling: auto;
+  touch-action: pinch-zoom;
+}
+.mscz-viewer-notation:fullscreen > .mscz-viewer-score > .mscz-page-turn-stage,
+.mscz-viewer-notation:-webkit-full-screen > .mscz-viewer-score > .mscz-page-turn-stage,
+.mscz-viewer-notation.mscz-viewer-is-fullscreen > .mscz-viewer-score > .mscz-page-turn-stage {
+  position: absolute !important;
+  inset: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+.mscz-viewer-notation:fullscreen > .mscz-viewer-score > svg,
+.mscz-viewer-notation:-webkit-full-screen > .mscz-viewer-score > svg,
+.mscz-viewer-notation.mscz-viewer-is-fullscreen > .mscz-viewer-score > svg,
+.mscz-viewer-notation:fullscreen > .mscz-viewer-score > .mscz-page-turn-stage > svg,
+.mscz-viewer-notation:-webkit-full-screen > .mscz-viewer-score > .mscz-page-turn-stage > svg,
+.mscz-viewer-notation.mscz-viewer-is-fullscreen > .mscz-viewer-score > .mscz-page-turn-stage > svg {
+  display: block !important;
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  margin: 0 auto !important;
+  object-fit: contain;
+}
+.mscz-viewer-notation:fullscreen > .mscz-viewer-score > .mscz-page-turn-stage > svg.mscz-page-turn-outgoing-forward,
+.mscz-viewer-notation:fullscreen > .mscz-viewer-score > .mscz-page-turn-stage > svg.mscz-page-turn-outgoing-backward,
+.mscz-viewer-notation:-webkit-full-screen > .mscz-viewer-score > .mscz-page-turn-stage > svg.mscz-page-turn-outgoing-forward,
+.mscz-viewer-notation:-webkit-full-screen > .mscz-viewer-score > .mscz-page-turn-stage > svg.mscz-page-turn-outgoing-backward,
+.mscz-viewer-notation.mscz-viewer-is-fullscreen > .mscz-viewer-score > .mscz-page-turn-stage > svg.mscz-page-turn-outgoing-forward,
+.mscz-viewer-notation.mscz-viewer-is-fullscreen > .mscz-viewer-score > .mscz-page-turn-stage > svg.mscz-page-turn-outgoing-backward {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 1 !important;
+  flex: none !important;
+  pointer-events: none !important;
+}
+
+/* Vertical scrolling remains native. Horizontal page dragging is handled by
+   the viewer so the paper can track the finger continuously like PDFKit. */
+.mscz-viewer-score {
+  touch-action: none;
+  position: relative;
+}
+.mscz-page-drag-frame {
+  touch-action: none;
+  background: transparent;
+}
+
+@media (max-width: 600px) {
+  .mscz-viewer-toolbar {
+    gap: 2px;
+    min-height: 32px;
+    padding: 5px 9px;
+  }
+  .mscz-viewer-toolbar .btn-tool { width: 28px; min-width: 28px; height: 27px; }
+  .mscz-viewer-toolbar .btn-tool svg { width: 17px; height: 17px; }
+  .mscz-viewer-toolbar .mscz-viewer-accidental-label { font-size: 18px; }
+  .mscz-viewer-toolbar .mscz-viewer-bar-input { flex-basis: 46px; width: 46px; height: 25px; }
+  .mscz-viewer-toolbar .mscz-viewer-tempo-button { min-width: 66px; padding: 2px 4px; font-size: 15px; }
+  .mscz-viewer-tempo-note { font-size: 20px; }
+  .mscz-viewer-toolbar .page-indicator { min-width: 76px; font-size: 11px; }
+  .mscz-viewer-menu-divider { margin: 0 2px; height: 19px; }
+}
+
+/* Print the complete in-memory score in the current tab (no popup window). */
+.mscz-viewer-print-document { display: none; }
+@media print {
+  @page { margin: 8mm; }
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+  body.mscz-viewer-print-mode > *:not(.mscz-viewer-print-document) {
+    display: none !important;
+  }
+  body.mscz-viewer-print-mode > .mscz-viewer-print-document {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    visibility: visible !important;
+    color: #000 !important;
+    background: #fff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .mscz-viewer-print-document,
+  .mscz-viewer-print-document * { visibility: visible !important; }
+  .mscz-viewer-print-document .print-page {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    break-after: page;
+    page-break-after: always;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .mscz-viewer-print-document .print-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+  .mscz-viewer-print-document .print-page svg {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    max-width: 100% !important;
+    margin: 0 auto !important;
+  }
+}
+
+
+/*
+ * WordPress themes may still contain styles for the legacy .modern-menu class.
+ * Target every generated player instance (not a fixed #notation ID) and reset
+ * theme positioning so the toolbar remains centred on all pages and devices.
+ */
+.mscz-viewer-notation > .mscz-viewer-toolbar {
+  position: absolute !important;
+  top: calc(var(--mscz-viewer-menu-top, 15px) - 10px) !important;
+  right: auto !important;
+  bottom: auto !important;
+  left: 50% !important;
+  width: max-content !important;
+  max-width: calc(100% - 16px) !important;
+  margin: 0 !important;
+  transform: translateX(-50%) !important;
+  z-index: 20 !important;
+}
+
+/* Fine optical alignment requested after visual review.
+ * The Natural glyph sits slightly high in its font box, so lower it gently.
+ * Pagination chevrons have a low visual centre, so raise both by the same amount.
+ */
+.mscz-viewer-toolbar #transReset .mscz-viewer-accidental-label {
+  position: relative;
+  top: 1px;
+}
+
+.mscz-viewer-toolbar .nav-btn {
+  position: relative;
+  top: -2px;
+}
+
+
+/*
+ * Responsive toolbar sizing based on the actual #notation container width.
+ * The base pixel values above remain as fallback for browsers without cqi.
+ * At about 1000px notation width the toolbar keeps its current 1x size;
+ * narrow containers shrink it and wider containers enlarge it gently.
+ */
+@supports (width: 1cqi) {
+  .mscz-viewer-notation {
+    container-type: inline-size;
+    container-name: muse-notation;
+  }
+
+  /*
+   * Scale the toolbar's top offset with the actual #notation width.
+   * 1.5cqi gives 15px at a 1000px-wide notation area; clamp keeps the
+   * reserved top margin usable on very narrow and very wide layouts.
+   * This overrides an older inline --mscz-viewer-menu-top value so that
+   * the position remains responsive without requiring HTML edits.
+   */
+  .mscz-viewer-notation:not(.mscz-viewer-is-fullscreen) > .mscz-viewer-toolbar {
+    top: calc(clamp(8px, 1.5cqi, 22px) - 10px) !important;
+  }
+
+  .mscz-viewer-toolbar {
+    gap: clamp(2px, 0.3cqi, 3.5px);
+    min-height: clamp(30px, 3.4cqi, 38px);
+    padding: clamp(5px, 0.7cqi, 7px) clamp(9px, 1.3cqi, 13px);
+    border-radius: clamp(6px, 0.7cqi, 8px);
+  }
+
+  .mscz-viewer-toolbar .btn-tool {
+    width: clamp(25px, 3cqi, 34px);
+    min-width: clamp(25px, 3cqi, 34px);
+    height: clamp(24px, 2.9cqi, 33px);
+    padding: clamp(2px, 0.3cqi, 3.5px);
+    border-radius: clamp(4px, 0.5cqi, 6px);
+  }
+
+  .mscz-viewer-toolbar .btn-tool svg {
+    width: clamp(16px, 1.9cqi, 22px);
+    height: clamp(16px, 1.9cqi, 22px);
+  }
+
+  .mscz-viewer-toolbar .mscz-viewer-accidental-label {
+    font-size: clamp(16px, 1.8cqi, 20px);
+  }
+
+  .mscz-viewer-toolbar .mscz-viewer-bar-label {
+    margin-left: clamp(1px, 0.1cqi, 1.5px);
+    font-size: clamp(11px, 1.3cqi, 14px);
+  }
+
+  .mscz-viewer-toolbar .mscz-viewer-bar-input {
+    flex-basis: clamp(44px, 5.2cqi, 58px);
+    width: clamp(44px, 5.2cqi, 58px);
+    height: clamp(23px, 2.7cqi, 30px);
+    font-size: clamp(11px, 1.3cqi, 14px);
+  }
+
+  .mscz-viewer-menu-divider {
+    height: clamp(18px, 2.1cqi, 24px);
+    margin-right: clamp(2px, 0.3cqi, 3.5px);
+    margin-left: clamp(2px, 0.3cqi, 3.5px);
+  }
+
+  .mscz-viewer-pagination {
+    gap: clamp(2px, 0.3cqi, 3.5px);
+  }
+
+  .mscz-viewer-toolbar .nav-btn {
+    width: clamp(22px, 2.6cqi, 29px);
+    min-width: clamp(22px, 2.6cqi, 29px);
+    font-size: clamp(20px, 2.4cqi, 27px);
+  }
+
+  .mscz-viewer-toolbar .page-indicator {
+    min-width: clamp(68px, 8.2cqi, 90px);
+    font-size: clamp(10.5px, 1.2cqi, 13px);
+  }
+}
+
+@supports (width: 1cqi) {
+  .mscz-viewer-toolbar .mscz-viewer-tempo-button {
+    width: auto;
+    min-width: clamp(66px, 7.2cqi, 84px);
+  }
+}
+
+
+/* Medium-weight button frames: between the former heavy outline and the
+   thinner V1.0.0 outline. Keep control geometry unchanged. */
+.mscz-viewer-toolbar .btn-tool {
+  border: 1.5px solid rgba(35, 45, 55, .28);
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .055);
+  transition: color .12s ease, border-color .12s ease, background-color .12s ease, box-shadow .12s ease;
+}
+.mscz-viewer-toolbar .btn-tool:not(:disabled):hover {
+  border-color: #2878c7;
+  background: #eaf3ff;
+  color: #155b9e;
+  box-shadow: 0 0 0 1px rgba(40, 120, 199, .10);
+}
+.mscz-viewer-toolbar .btn-tool:not(:disabled):active {
+  border-color: #1d65ad;
+  background: #dcecff;
+  color: #104e8a;
+}
+.mscz-viewer-toolbar .btn-tool:disabled {
+  border-color: rgba(0, 0, 0, .15);
+  background: #fafafa;
+  box-shadow: none;
+}
+.mscz-viewer-toolbar a.btn-tool { text-decoration: none; }
+
+/* Keep the arrow's 2px optical lift inside its button; the hit-box/hover frame
+   itself stays centred and does not move with the glyph. */
+.mscz-viewer-toolbar .nav-btn {
+  position: relative;
+  top: 0 !important;
+}
+.mscz-viewer-toolbar .mscz-viewer-nav-arrow {
+  display: block;
+  position: relative;
+  top: -2px;
+  line-height: 1;
+}
+
+
+/* Metronome toggled-on state: retain the same button frame and blue interaction language. */
+.mscz-viewer-toolbar #metronome.is-active:not(:disabled) {
+  color: #155fb2;
+  border-color: rgba(45, 125, 210, .62);
+  background: rgba(54, 139, 226, .14);
+  box-shadow: inset 0 0 0 1px rgba(45, 125, 210, .08);
+}
+.mscz-viewer-toolbar #metronome.is-active:not(:disabled):hover {
+  border-color: rgba(34, 112, 200, .82);
+  background: rgba(54, 139, 226, .22);
+}
+
+/* Score playback toggled-on state. */
+.mscz-viewer-toolbar #playMIDI.is-active:not(:disabled) {
+  color: #155fb2;
+  border-color: rgba(45, 125, 210, .62);
+  background: rgba(54, 139, 226, .14);
+  box-shadow: inset 0 0 0 1px rgba(45, 125, 210, .08);
+}
+.mscz-viewer-toolbar #playMIDI.is-active:not(:disabled):hover {
+  border-color: rgba(34, 112, 200, .82);
+  background: rgba(54, 139, 226, .22);
+}

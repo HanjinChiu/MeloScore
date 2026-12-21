@@ -1,0 +1,44 @@
+/*
+ * SPDX-License-Identifier: GPL-3.0-only
+ * MSCZ Viewer — port of MuseScore Studio (https://github.com/musescore/MuseScore)
+ * Copyright (C) 2021-2026 MuseScore Limited and others
+ *
+ * Port of src/palette/internal/palettetree.h/.cpp
+ */
+import { Constants } from '../engraving/types/constants.js';
+import { Palette } from './palette.js';
+export class PaletteTree {
+    palettes = [];
+    insert(idx, palette) {
+        this.palettes.splice(idx, 0, palette);
+    }
+    append(palette) {
+        this.palettes.push(palette);
+    }
+    read(e, pasteMode) {
+        while (e.readNextStartElement()) {
+            const tag = e.name();
+            if (tag === 'Palette') {
+                const p = new Palette();
+                p.read(e, pasteMode);
+                this.palettes.push(p);
+            }
+            else {
+                e.unknown();
+            }
+        }
+        return true;
+    }
+    write(xml, pasteMode) {
+        xml.startElement('PaletteBox', [['version', Constants.MSC_VERSION_STR]]); // for compatibility with old palettes file format
+        for (const palette of this.palettes) {
+            palette.write(xml, pasteMode);
+        }
+        xml.endElement();
+    }
+    retranslate() {
+        for (const palette of this.palettes) {
+            palette.retranslate();
+        }
+    }
+}
