@@ -1,6 +1,6 @@
 # MeloScore In-App Purchase Setup
 
-This guide describes the App Store Connect settings and test paths required by Build 118. MeloScore Lite has only the two-physical-file Score Library limit; the other app features are not restricted. The app source implements the StoreKit 2 flow, but the product and its live price still need to be created in App Store Connect.
+This guide describes the App Store Connect settings and test paths required by Build 125. MeloScore Lite has only the two-physical-file Score Library limit; the other app features are not restricted. The app source implements the StoreKit 2 flow, but the product and its live price still need to be created in App Store Connect.
 
 ## Product definition
 
@@ -67,7 +67,7 @@ Apple testing references:
 - [Testing Apple In-App Purchases with sandbox](https://developer.apple.com/documentation/storekit/testing-in-app-purchases-with-sandbox)
 - [Testing at all stages of development with Xcode and the sandbox](https://developer.apple.com/documentation/StoreKit/testing-at-all-stages-of-development-with-xcode-and-the-sandbox)
 
-## Build 118 quota test checklist
+## Build 125 quota test checklist
 
 Run each test once with **Force MeloScore Lite**:
 

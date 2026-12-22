@@ -23,6 +23,37 @@ enum SetlistSharingService {
         var zoomScale: Double
         var panX: Double
         var panY: Double
+
+        private enum CodingKeys: String, CodingKey {
+            case rotationDegrees, brightness, contrast, zoomScale, panX, panY
+        }
+
+        init(
+            rotationDegrees: Double = 0,
+            brightness: Double = 0,
+            contrast: Double = 0,
+            zoomScale: Double = 1,
+            panX: Double = 0,
+            panY: Double = 0
+        ) {
+            self.rotationDegrees = rotationDegrees
+            self.brightness = brightness
+            self.contrast = contrast
+            self.zoomScale = zoomScale
+            self.panX = panX
+            self.panY = panY
+        }
+
+        // Keep older Setlist bundles readable when they do not contain zoom/pan values.
+        init(from decoder: Decoder) throws {
+            let values = try decoder.container(keyedBy: CodingKeys.self)
+            rotationDegrees = try values.decodeIfPresent(Double.self, forKey: .rotationDegrees) ?? 0
+            brightness = try values.decodeIfPresent(Double.self, forKey: .brightness) ?? 0
+            contrast = try values.decodeIfPresent(Double.self, forKey: .contrast) ?? 0
+            zoomScale = try values.decodeIfPresent(Double.self, forKey: .zoomScale) ?? 1
+            panX = try values.decodeIfPresent(Double.self, forKey: .panX) ?? 0
+            panY = try values.decodeIfPresent(Double.self, forKey: .panY) ?? 0
+        }
     }
 
     struct Track: Codable {

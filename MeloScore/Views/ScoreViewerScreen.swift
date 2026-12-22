@@ -15,16 +15,19 @@ import CryptoKit
 private struct AnnotationCanvasMetrics: Codable {
     let width: Double
     let height: Double
-    /// Build 104 stores PDF annotations in the PDF page's own local coordinate
-    /// space, rather than the full-screen overlay that older builds used.
+    /// True when the drawing is stored in the renderer's page-local coordinate space.
     let pageRectBased: Bool?
+    /// Image annotations in Build 124 use the full iPad viewer viewport, not the
+    /// current transformed image bounds. Nil identifies annotations from older builds.
+    let viewportBased: Bool?
 
     var size: CGSize { CGSize(width: width, height: height) }
 
-    init(_ size: CGSize, pageRectBased: Bool = false) {
+    init(_ size: CGSize, pageRectBased: Bool = false, viewportBased: Bool? = nil) {
         width = Double(size.width)
         height = Double(size.height)
         self.pageRectBased = pageRectBased
+        self.viewportBased = viewportBased
     }
 }
 
@@ -364,6 +367,7 @@ struct ScoreViewerScreen: View {
     @State private var imageZoomScale: Double = 1
     @State private var imagePanX: Double = 0
     @State private var imagePanY: Double = 0
+    @State private var imageAdjustmentSettingsLoaded = false
     /// Actual displayed image bounds reported by the image WKWebView.
     /// Only its horizontal extent is used for handwriting alignment; the existing
     /// full-height canvas is retained because Picture Viewer vertical alignment is correct.
@@ -455,6 +459,7 @@ struct ScoreViewerScreen: View {
                         panX: $imagePanX,
                         panY: $imagePanY,
                         allowsImageGestures: false,
+                        initialSettingsLoaded: imageAdjustmentSettingsLoaded,
                         onImageRectChanged: { imageContentRect = $0 }
                     )
                 } else {
@@ -937,6 +942,7 @@ struct ScoreViewerScreen: View {
             bridge.onSetlistBoundary = onSetlistBoundary
             bridge.onTranspositionChange = onTranspositionChanged
             loadImageAdjustmentSettings()
+            imageAdjustmentSettingsLoaded = true
             if !isVisualDocument, initialPage != Int.max, bridge.renderedPage > 0, !annotationPageLoaded {
                 activateAnnotationPage(bridge.renderedPage)
             }
@@ -945,6 +951,14 @@ struct ScoreViewerScreen: View {
                 bridge.tempoBpm = 120
                 nativeMetronome.setTempo(120)
             }
+        }
+        .onChange(of: imageAdjustmentSettingsIdentity) { _, _ in
+            // A reused SwiftUI reader can move to another Setlist track without
+            // receiving a new onAppear. Reload the settings for that score identity.
+            imageAdjustmentSettingsLoaded = false
+            resetAllImageAdjustments()
+            loadImageAdjustmentSettings()
+            imageAdjustmentSettingsLoaded = true
         }
         .onChange(of: bridge.pageTransitionID) { _, _ in
             prepareAnnotationPageTransition()
@@ -1438,88 +1452,112 @@ struct ScoreViewerScreen: View {
 
     private var imageAdjustmentWorkspace: some View {
         GeometryReader { geometry in
-            // Match the preview frame's aspect ratio to the full-screen WebView used
-            // by the regular image viewer. The side rails and 20 pt edge insets reduce
-            // the preview width; its height follows proportionally rather than using
-            // an unrelated fixed percentage of the screen height.
-            let previewWidth = max(1, geometry.size.width - 40 - (58 * 2) - (12 * 2))
-            let previewHeight = previewWidth * geometry.size.height / max(geometry.size.width, 1)
+            ZStack {
+                // Match the regular document viewer's full edge-to-edge viewport.
+                // The controls float above the preview instead of shrinking its frame.
+                DocumentWebView(
+                    fileURL: fileURL,
+                    rotationDegrees: $imageRotationDegrees,
+                    brightness: $imageBrightness,
+                    contrast: $imageContrast,
+                    zoomScale: $imageZoomScale,
+                    panX: $imagePanX,
+                    panY: $imagePanY,
+                    allowsImageGestures: true,
+                    initialSettingsLoaded: imageAdjustmentSettingsLoaded,
+                    onImageRectChanged: { imageContentRect = $0 }
+                )
+                .frame(width: geometry.size.width, height: geometry.size.height)
+                .background(Color.white)
+                .overlay(Rectangle().stroke(Color.primary.opacity(0.28), lineWidth: 1))
 
-            VStack(spacing: 14) {
-                Spacer(minLength: 0)
+                VStack(spacing: 10) {
+                    // Rotation controls and Save remain in the familiar top position.
+                    HStack(spacing: 12) {
+                        HStack(spacing: 10) {
+                            Image(systemName: "rotate.left")
+                                .foregroundStyle(.secondary)
+                            Slider(value: $imageRotationDegrees, in: -5...5, step: 0.1)
+                                .tint(.accentColor)
+                            Image(systemName: "rotate.right")
+                                .foregroundStyle(.secondary)
+                            adjustmentResetButton {
+                                imageRotationDegrees = 0
+                            }
+                        }
+                        .padding(.horizontal, 14)
+                        .frame(maxWidth: 430)
+                        .frame(height: 50)
+                        .background(Color.white, in: Capsule())
+                        .overlay(Capsule().stroke(Color.primary.opacity(0.28), lineWidth: 1))
+                        .shadow(color: .black.opacity(0.10), radius: 6, y: 2)
 
-                // Rotation controls and Save share one horizontal row and the same height.
-                HStack(spacing: 12) {
+                        Button(action: resetAllImageAdjustments) {
+                            Image(systemName: "arrow.counterclockwise")
+                                .font(.system(size: 18, weight: .semibold))
+                                .foregroundStyle(Color.accentColor)
+                                .frame(width: 50, height: 50)
+                                .background(Color.white, in: Circle())
+                                .overlay(Circle().stroke(Color.primary.opacity(0.28), lineWidth: 1))
+                                .shadow(color: .black.opacity(0.08), radius: 4, y: 1)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Reset all image adjustments")
+
+                        Button(action: saveImageAdjustmentSettings) {
+                            Image(systemName: "square.and.arrow.down")
+                                .font(.system(size: 18, weight: .semibold))
+                                .foregroundStyle(.white)
+                                .frame(width: 50, height: 50)
+                                .background(Color.accentColor, in: Circle())
+                                .overlay(Circle().stroke(Color.primary.opacity(0.12), lineWidth: 1))
+                                .shadow(color: .black.opacity(0.08), radius: 4, y: 1)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Save image adjustments")
+                    }
+                    .frame(maxWidth: 620)
+
+                    // Zoom is adjustable by either this slider or the two-finger gesture.
                     HStack(spacing: 10) {
-                        Image(systemName: "rotate.left")
+                        Image(systemName: "minus.magnifyingglass")
                             .foregroundStyle(.secondary)
-                        Slider(value: $imageRotationDegrees, in: -5...5, step: 0.1)
+                        Slider(value: $imageZoomScale, in: 0.9...5, step: 0.05)
                             .tint(.accentColor)
-                        Image(systemName: "rotate.right")
+                            .accessibilityLabel("Image zoom")
+                        Image(systemName: "plus.magnifyingglass")
                             .foregroundStyle(.secondary)
+                        Text(String(format: "%.1f×", imageZoomScale))
+                            .font(.system(size: 13, weight: .semibold, design: .rounded))
+                            .monospacedDigit()
+                            .frame(minWidth: 42, alignment: .trailing)
                         adjustmentResetButton {
-                            imageRotationDegrees = 0
+                            imageZoomScale = 1
+                            imagePanX = 0
+                            imagePanY = 0
                         }
                     }
                     .padding(.horizontal, 14)
                     .frame(maxWidth: 430)
-                    .frame(height: 50)
+                    .frame(height: 48)
                     .background(Color.white, in: Capsule())
                     .overlay(Capsule().stroke(Color.primary.opacity(0.28), lineWidth: 1))
                     .shadow(color: .black.opacity(0.10), radius: 6, y: 2)
 
-                    Button(action: resetAllImageAdjustments) {
-                        Image(systemName: "arrow.counterclockwise")
-                            .font(.system(size: 18, weight: .semibold))
-                            .foregroundStyle(Color.accentColor)
-                            .frame(width: 50, height: 50)
-                            .background(Color.white, in: Circle())
-                            .overlay(Circle().stroke(Color.primary.opacity(0.28), lineWidth: 1))
-                            .shadow(color: .black.opacity(0.08), radius: 4, y: 1)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Reset all image adjustments")
-
-                    Button(action: saveImageAdjustmentSettings) {
-                        Image(systemName: "square.and.arrow.down")
-                            .font(.system(size: 18, weight: .semibold))
-                            .foregroundStyle(.white)
-                            .frame(width: 50, height: 50)
-                            .background(Color.accentColor, in: Circle())
-                            .overlay(Circle().stroke(Color.primary.opacity(0.12), lineWidth: 1))
-                            .shadow(color: .black.opacity(0.08), radius: 4, y: 1)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Save image adjustments")
+                    Spacer(minLength: 0)
                 }
-                .frame(maxWidth: 620)
+                .padding(.top, 56)
+                .padding(.horizontal, 16)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
 
-                HStack(spacing: 12) {
+                HStack {
                     verticalImageAdjustment(
                         symbol: "sun.max",
                         value: $imageBrightness
                     ) {
                         imageBrightness = 0
                     }
-
-                    DocumentWebView(
-                        fileURL: fileURL,
-                        rotationDegrees: $imageRotationDegrees,
-                        brightness: $imageBrightness,
-                        contrast: $imageContrast,
-                        zoomScale: $imageZoomScale,
-                        panX: $imagePanX,
-                        panY: $imagePanY,
-                        allowsImageGestures: true
-                    )
-                    .frame(maxWidth: .infinity)
-                    .frame(height: previewHeight)
-                    .background(Color.white)
-                    .clipShape(RoundedRectangle(cornerRadius: 14))
-                    .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.primary.opacity(0.28), lineWidth: 1))
-                    .shadow(color: .black.opacity(0.10), radius: 7, y: 2)
-                    .accessibilityLabel("Image adjustment preview. Pinch with two fingers to zoom and drag to reposition")
-
+                    Spacer(minLength: 0)
                     verticalImageAdjustment(
                         symbol: "circle.lefthalf.filled",
                         value: $imageContrast
@@ -1527,13 +1565,12 @@ struct ScoreViewerScreen: View {
                         imageContrast = 0
                     }
                 }
-                .padding(.horizontal, 20)
-                .frame(maxWidth: .infinity)
-
-                Spacer(minLength: 0)
+                .padding(.horizontal, 8)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
             .background(Color(uiColor: .systemGroupedBackground))
+            .clipped()
         }
         .ignoresSafeArea()
         .preferredColorScheme(.light)
@@ -1591,6 +1628,10 @@ struct ScoreViewerScreen: View {
 
     private var imageAdjustmentFileURL: URL {
         imageAdjustmentDirectoryURL.appendingPathComponent("\(annotationFileKey).json")
+    }
+
+    private var imageAdjustmentSettingsIdentity: String {
+        imageAdjustmentFileURL.standardizedFileURL.path
     }
 
     @ViewBuilder
@@ -1851,7 +1892,15 @@ struct ScoreViewerScreen: View {
             ?? payload.portableDrawingData.flatMap {
                 SetlistSharingService.makePKDrawing(fromPortableData: $0, canvasSize: currentAnnotationCanvasSize(for: page))
             } ?? PKDrawing()
-        let drawing = drawingMappedToCurrentCanvas(rawDrawing, page: page)
+        let sharedMetricsURL = sharedAnnotationCanvasMetricsURL(for: page)
+        let sharedMetricsAreAvailable = sharedMetricsURL.map { FileManager.default.fileExists(atPath: $0.path) } ?? false
+        let metricsURL = sharedMetricsAreAvailable ? sharedMetricsURL : annotationCanvasMetricsURL(for: page)
+        let drawing = drawingMappedToCurrentCanvas(
+            rawDrawing,
+            page: page,
+            metricsURL: metricsURL,
+            persistViewportMigration: false
+        )
         let backgroundData = drawing.strokes.isEmpty ? (payload.pngData ?? payload.backgroundPNGData) : payload.backgroundPNGData
         let rawPreview = backgroundData.flatMap { UIImage(data: $0) }
         let preview = rawPreview.map { remapLegacySharedPreview($0, for: page) } ?? nil
@@ -1863,7 +1912,9 @@ struct ScoreViewerScreen: View {
     /// strokes so the read-only raster base stays aligned with the migrated vectors.
     private func remapLegacySharedPreview(_ image: UIImage, for page: Int) -> UIImage {
         guard !isPagedDocument,
-              let metricsData = try? Data(contentsOf: annotationCanvasMetricsURL(for: page)),
+              let metricsURL = sharedAnnotationCanvasMetricsURL(for: page),
+              let metricsData = try? Data(contentsOf: FileManager.default.fileExists(atPath: metricsURL.path)
+                ? metricsURL : annotationCanvasMetricsURL(for: page)),
               let metrics = try? JSONDecoder().decode(AnnotationCanvasMetrics.self, from: metricsData),
               metrics.pageRectBased != true,
               let sourceRect = legacyAnnotationSourceRect(for: page, savedCanvasSize: metrics.size),
@@ -1944,9 +1995,13 @@ struct ScoreViewerScreen: View {
                 ?? currentAnnotationCanvasSize(for: page)
             let metrics = try JSONEncoder().encode(AnnotationCanvasMetrics(
                 resolvedCanvasSize,
-                pageRectBased: isPagedDocument || annotationCanvasIsPageRectBased || annotationOverlayFrame(for: page, viewportSize: viewerSize) != nil
+                pageRectBased: isPagedDocument || annotationCanvasIsPageRectBased || annotationOverlayFrame(for: page, viewportSize: viewerSize) != nil,
+                viewportBased: isVisualDocument && !isPagedDocument ? true : nil
             ))
-            try metrics.write(to: annotationCanvasMetricsURL(for: page), options: .atomic)
+            guard let metricsURL = sharedAnnotationCanvasMetricsURL(for: page) else {
+                throw SetlistSharingService.BundleError.couldNotWrite
+            }
+            try metrics.write(to: metricsURL, options: .atomic)
             let portableData = try SetlistSharingService.portableHandwritingData(from: drawing, canvasSize: resolvedCanvasSize)
             if let nativeURL = sharedNativeDrawingURL(for: page) {
                 try nativeData.write(to: nativeURL, options: .atomic)
@@ -2266,16 +2321,52 @@ struct ScoreViewerScreen: View {
         annotationFileURL(for: page).appendingPathExtension("canvas.json")
     }
 
+    /// Shared Notes keep their own coordinate metadata so migrating or saving
+    /// personal handwriting cannot change how an older shared drawing is read.
+    private func sharedAnnotationCanvasMetricsURL(for page: Int) -> URL? {
+        leaderSharedScoreDirectoryURL?.appendingPathComponent("page-\(max(1, page)).canvas.json")
+    }
+
+    /// Preserve the shared layer's legacy coordinate metadata before the personal
+    /// layer writes its new viewport-based metrics to the historical shared file.
+    private func preserveLegacySharedAnnotationMetricsIfNeeded(for page: Int) {
+        guard isVisualDocument, !isPagedDocument,
+              let sharedMetricsURL = sharedAnnotationCanvasMetricsURL(for: page),
+              !FileManager.default.fileExists(atPath: sharedMetricsURL.path) else { return }
+
+        let sharedFiles = [
+            sharedNativeDrawingURL(for: page),
+            sharedPortableDrawingURL(for: page),
+            sharedBackgroundPNGURL(for: page),
+            leaderSharedScoreDirectoryURL?.appendingPathComponent("page-\(max(1, page)).png")
+        ].compactMap { $0 }
+        guard sharedFiles.contains(where: { FileManager.default.fileExists(atPath: $0.path) }),
+              let legacyData = try? Data(contentsOf: annotationCanvasMetricsURL(for: page)),
+              let legacyMetrics = try? JSONDecoder().decode(AnnotationCanvasMetrics.self, from: legacyData),
+              legacyMetrics.viewportBased != true else { return }
+
+        do {
+            try FileManager.default.createDirectory(
+                at: sharedMetricsURL.deletingLastPathComponent(),
+                withIntermediateDirectories: true
+            )
+            try legacyData.write(to: sharedMetricsURL, options: .atomic)
+        } catch {
+            print("Could not preserve legacy shared handwriting metrics: \(error.localizedDescription)")
+        }
+    }
+
     /// The annotation frame for a page in the edge-to-edge overlay's coordinate space.
-    /// MSCZ uses the actual SVG rectangle. Picture adjusts only X/width to preserve
-    /// the existing correct vertical coordinate mapping. PDF keeps Build 104's crop box.
+    /// MSCZ uses the actual SVG rectangle, PDF uses its crop box, and image documents
+    /// use the full viewer viewport so image transforms cannot move handwriting.
     private func annotationOverlayFrame(for page: Int, viewportSize: CGSize) -> CGRect? {
         if isPagedDocument {
             return annotationPageRects[page]
         }
         if isVisualDocument {
-            guard let rect = imageContentRect, rect.width > 0, viewportSize.height > 0 else { return nil }
-            return CGRect(x: rect.minX, y: 0, width: rect.width, height: viewportSize.height)
+            guard let rect = imageContentRect, rect.width > 0,
+                  viewportSize.width > 0, viewportSize.height > 0 else { return nil }
+            return CGRect(origin: .zero, size: viewportSize)
         }
         return bridge.scorePageRects[page]
     }
@@ -2441,34 +2532,44 @@ struct ScoreViewerScreen: View {
     }
 
     private func updatePictureAnnotationPageLayout(oldRect: CGRect?, newRect: CGRect?) {
-        guard isVisualDocument, !isPagedDocument, viewerSize.height > 1,
-              let newRect, newRect.width > 0 else { return }
-        let newSize = CGSize(width: newRect.width, height: max(1, viewerSize.height))
+        guard isVisualDocument, !isPagedDocument, viewerSize.width > 1, viewerSize.height > 1,
+              let newRect, newRect.width > 0, newRect.height > 0 else { return }
+
+        // Image zoom, pan, and rotation change the image rectangle but must not
+        // resize or move the handwriting coordinate space. The canvas always spans
+        // the full edge-to-edge iPad viewer viewport.
+        let newSize = viewerSize
         guard annotationPageLoaded else {
             annotationCanvasSizeInUse = newSize
             annotationCanvasIsPageRectBased = true
+            activeAnnotationCanvasSizes[1] = newSize
             activateAnnotationPage(1)
             return
         }
+
         let oldSize = annotationCanvasSizeInUse
         guard oldSize.width > 0, oldSize.height > 0 else {
             annotationCanvasSizeInUse = newSize
             annotationCanvasIsPageRectBased = true
+            activeAnnotationCanvasSizes[annotationPage] = newSize
             return
         }
+
+        // Only a real viewport-size change (for example, device rotation or
+        // multitasking resize) remaps annotations. A zoom/pan update leaves the
+        // viewport size unchanged and therefore leaves every stroke in place.
         if oldSize != newSize {
-            if annotationCanvasIsPageRectBased {
-                annotationDrawing = remapDrawing(annotationDrawing, from: oldSize, to: newSize)
-                sharedAnnotationDrawing = remapDrawing(sharedAnnotationDrawing, from: oldSize, to: newSize)
-            } else {
-                let source = CGRect(x: oldRect?.minX ?? newRect.minX, y: 0,
-                                    width: oldRect?.width ?? oldSize.width, height: oldSize.height)
-                annotationDrawing = remapDrawing(annotationDrawing, from: oldSize, to: newSize, sourceRect: source)
-                sharedAnnotationDrawing = remapDrawing(sharedAnnotationDrawing, from: oldSize, to: newSize, sourceRect: source)
-            }
+            annotationDrawing = remapDrawing(annotationDrawing, from: oldSize, to: newSize)
+            sharedAnnotationDrawing = remapDrawing(sharedAnnotationDrawing, from: oldSize, to: newSize)
+            secondaryAnnotationDrawing = remapDrawing(secondaryAnnotationDrawing, from: oldSize, to: newSize)
+            secondarySharedAnnotationDrawing = remapDrawing(secondarySharedAnnotationDrawing, from: oldSize, to: newSize)
         }
         annotationCanvasSizeInUse = newSize
         annotationCanvasIsPageRectBased = true
+        activeAnnotationCanvasSizes[annotationPage] = newSize
+        if let secondaryAnnotationPage {
+            activeAnnotationCanvasSizes[secondaryAnnotationPage] = newSize
+        }
     }
 
     private func currentAnnotationCanvasSize(for page: Int? = nil) -> CGSize {
@@ -2481,14 +2582,19 @@ struct ScoreViewerScreen: View {
         return UIScreen.main.bounds.size
     }
 
-    private func drawingMappedToCurrentCanvas(_ drawing: PKDrawing, page: Int) -> PKDrawing {
+    private func drawingMappedToCurrentCanvas(
+        _ drawing: PKDrawing,
+        page: Int,
+        metricsURL: URL? = nil,
+        persistViewportMigration: Bool = true
+    ) -> PKDrawing {
         guard let targetFrame = annotationOverlayFrame(for: page, viewportSize: viewerSize) else {
             // Renderer bounds are not ready yet. Keep the persisted drawing intact;
             // activation is deferred until the matching rect callback arrives.
             return drawing
         }
-        let metricsURL = annotationCanvasMetricsURL(for: page)
-        guard let data = try? Data(contentsOf: metricsURL),
+        let resolvedMetricsURL = metricsURL ?? annotationCanvasMetricsURL(for: page)
+        guard let data = try? Data(contentsOf: resolvedMetricsURL),
               let metrics = try? JSONDecoder().decode(AnnotationCanvasMetrics.self, from: data) else {
             return drawing
         }
@@ -2497,6 +2603,47 @@ struct ScoreViewerScreen: View {
         // on-disk metrics. Layout remapping can update the in-memory drawing
         // before the saved metrics are rewritten.
         activeAnnotationCanvasSizes[page] = targetSize
+        if isVisualDocument && !isPagedDocument && metrics.viewportBased != true {
+            let migratedDrawing: PKDrawing
+            if metrics.pageRectBased == true {
+                // Build 105–123 used an image-width canvas positioned at the
+                // image's left edge. Move those local X coordinates into the
+                // full viewport once, without scaling with the current image zoom.
+                let imageOriginX = imageContentRect?.minX ?? 0
+                let verticalScale = targetSize.height / max(1, metrics.size.height)
+                let migration = CGAffineTransform(
+                    a: 1, b: 0, c: 0, d: verticalScale,
+                    tx: imageOriginX, ty: 0
+                )
+                migratedDrawing = drawing.transformed(using: migration)
+            } else {
+                // Build 102–104 already stored Picture strokes in the full viewer
+                // viewport. Preserve their relative positions when the viewport changes.
+                migratedDrawing = remapDrawing(drawing, from: metrics.size, to: targetSize)
+            }
+
+            // Persist only the personal layer's one-time migration. Shared Notes
+            // retain their own legacy metrics until that layer is edited and saved.
+            if persistViewportMigration && resolvedMetricsURL == annotationCanvasMetricsURL(for: page) {
+                preserveLegacySharedAnnotationMetricsIfNeeded(for: page)
+                do {
+                    try migratedDrawing.dataRepresentation().write(
+                        to: annotationFileURL(for: page),
+                        options: .atomic
+                    )
+                    let migratedMetrics = try JSONEncoder().encode(AnnotationCanvasMetrics(
+                        targetSize,
+                        pageRectBased: true,
+                        viewportBased: true
+                    ))
+                    try migratedMetrics.write(to: resolvedMetricsURL, options: .atomic)
+                } catch {
+                    print("Could not migrate image handwriting coordinates: \(error.localizedDescription)")
+                }
+            }
+            return migratedDrawing
+        }
+
         let sourceRect: CGRect?
         if metrics.pageRectBased != true {
             sourceRect = legacyAnnotationSourceRect(for: page, savedCanvasSize: metrics.size)
@@ -2543,9 +2690,11 @@ struct ScoreViewerScreen: View {
                 ?? bridge.previousScorePageRects[page]?.size
                 ?? currentAnnotationCanvasSize(for: page)
             activeAnnotationCanvasSizes[page] = resolvedSize
+            preserveLegacySharedAnnotationMetricsIfNeeded(for: page)
             let metrics = try JSONEncoder().encode(AnnotationCanvasMetrics(
                 resolvedSize,
-                pageRectBased: isPagedDocument || annotationCanvasIsPageRectBased || annotationOverlayFrame(for: page, viewportSize: viewerSize) != nil
+                pageRectBased: isPagedDocument || annotationCanvasIsPageRectBased || annotationOverlayFrame(for: page, viewportSize: viewerSize) != nil,
+                viewportBased: isVisualDocument && !isPagedDocument ? true : nil
             ))
             try metrics.write(to: annotationCanvasMetricsURL(for: page), options: .atomic)
             registerAnnotationMetadata(for: page, fileURL: destination, layer: .personal)
@@ -3638,6 +3787,7 @@ private struct DocumentWebView: UIViewRepresentable {
     @Binding var panX: Double
     @Binding var panY: Double
     let allowsImageGestures: Bool
+    let initialSettingsLoaded: Bool
     var onImageRectChanged: ((CGRect) -> Void)? = nil
 
     func makeCoordinator() -> Coordinator { Coordinator() }
@@ -3683,7 +3833,8 @@ private struct DocumentWebView: UIViewRepresentable {
             zoom: zoomScale,
             panX: panX,
             panY: panY,
-            allowsGestures: allowsImageGestures
+            allowsGestures: allowsImageGestures,
+            initialSettingsLoaded: initialSettingsLoaded
         )
     }
 
@@ -3701,6 +3852,8 @@ private struct DocumentWebView: UIViewRepresentable {
         private var latestPanX: Double = 0
         private var latestPanY: Double = 0
         private var latestAllowsGestures = false
+        private var initialSettingsLoaded = false
+        private var hasAppliedInitialSettings = false
 
         func installImageScheme(for url: URL, in configuration: WKWebViewConfiguration) {
             let handler = LocalImageSchemeHandler(fileURL: url)
@@ -3715,6 +3868,7 @@ private struct DocumentWebView: UIViewRepresentable {
 
         func load(into webView: WKWebView) {
             isImageDocumentReady = false
+            hasAppliedInitialSettings = false
             let html = """
             <!doctype html>
             <html>
@@ -3739,6 +3893,7 @@ private struct DocumentWebView: UIViewRepresentable {
                   let panX = 0, panY = 0;
                   let panStartX = 0, panStartY = 0, panOriginX = 0, panOriginY = 0;
                   let allowViewportGestures = false;
+                  let nativeSettingsApplied = false;
                   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
                   const render = () => {
                     image.style.filter = `brightness(${clamp(1 + brightness / 100, 0, 2)}) contrast(${clamp(1 + contrast / 100, 0, 2)})`;
@@ -3763,6 +3918,7 @@ private struct DocumentWebView: UIViewRepresentable {
                     if (x !== undefined) panX = Number(x) || 0;
                     if (y !== undefined) panY = Number(y) || 0;
                     if (gestures !== undefined) allowViewportGestures = Boolean(gestures);
+                    nativeSettingsApplied = true;
                     render();
                     publishViewport();
                   };
@@ -3837,10 +3993,17 @@ private struct DocumentWebView: UIViewRepresentable {
                     panStartX = 0;
                     panStartY = 0;
                   }, { passive:true });
-                  image.addEventListener('load', () => { render(); publishViewport(); });
-                  window.addEventListener('resize', () => { render(); publishViewport(); });
-                  const pending = window.__pendingImageAdjustments || [0, 0, 0, 1, 0, 0, false];
-                  window.setImageAdjustments(pending[0], pending[1], pending[2], pending[3], pending[4], pending[5], pending[6]);
+                  image.addEventListener('load', () => {
+                    render();
+                    if (nativeSettingsApplied) publishViewport();
+                  });
+                  window.addEventListener('resize', () => {
+                    render();
+                    if (nativeSettingsApplied) publishViewport();
+                  });
+                  // Keep the HTML defaults local until Swift has loaded the saved settings.
+                  // Publishing default zoom/pan here would overwrite the persisted values.
+                  render();
                 })();
               </script>
             </body>
@@ -3857,7 +4020,8 @@ private struct DocumentWebView: UIViewRepresentable {
             zoom: Double,
             panX: Double,
             panY: Double,
-            allowsGestures: Bool
+            allowsGestures: Bool,
+            initialSettingsLoaded: Bool
         ) {
             latestRotation = rotation
             latestBrightness = brightness
@@ -3866,18 +4030,28 @@ private struct DocumentWebView: UIViewRepresentable {
             latestPanX = panX
             latestPanY = panY
             latestAllowsGestures = allowsGestures
+            self.initialSettingsLoaded = initialSettingsLoaded
             applyLatestSettingsIfReady()
         }
 
         private func applyLatestSettingsIfReady() {
-            guard isImageDocumentReady, let webView else { return }
+            guard initialSettingsLoaded, isImageDocumentReady, let webView else { return }
             let gestureValue = latestAllowsGestures ? "true" : "false"
             let script = "window.setImageAdjustments && window.setImageAdjustments(\(latestRotation), \(latestBrightness), \(latestContrast), \(latestZoom), \(latestPanX), \(latestPanY), \(gestureValue));"
-            webView.evaluateJavaScript(script, completionHandler: nil)
+            webView.evaluateJavaScript(script) { [weak self] _, error in
+                guard error == nil else {
+                    if let error {
+                        print("Could not apply saved image adjustments: \(error.localizedDescription)")
+                    }
+                    return
+                }
+                self?.hasAppliedInitialSettings = true
+            }
         }
 
         func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
             isImageDocumentReady = false
+            hasAppliedInitialSettings = false
         }
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
@@ -3897,22 +4071,34 @@ private struct DocumentWebView: UIViewRepresentable {
         }
 
         func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
-            guard message.name == "imageViewport",
+            // Ignore startup viewport messages until the saved native settings have
+            // been applied. A fresh WKWebView starts at zoom 1 / pan 0 by design.
+            guard hasAppliedInitialSettings,
+                  message.name == "imageViewport",
                   let body = message.body as? [String: Any],
                   let zoom = body["zoom"] as? Double,
                   let panX = body["panX"] as? Double,
                   let panY = body["panY"] as? Double else { return }
-            if let rawRect = body["rect"] as? [String: Any],
-               let x = rawRect["x"] as? Double,
-               let y = rawRect["y"] as? Double,
-               let width = rawRect["width"] as? Double,
-               let height = rawRect["height"] as? Double,
-               width > 0, height > 0 {
-                let rect = CGRect(x: x, y: y, width: width, height: height)
-                DispatchQueue.main.async { [weak self] in self?.onImageRectChange?(rect) }
-            }
-            DispatchQueue.main.async { [weak self] in
+            let rect: CGRect? = {
+                guard let rawRect = body["rect"] as? [String: Any],
+                      let x = rawRect["x"] as? Double,
+                      let y = rawRect["y"] as? Double,
+                      let width = rawRect["width"] as? Double,
+                      let height = rawRect["height"] as? Double,
+                      width > 0, height > 0 else { return nil }
+                return CGRect(x: x, y: y, width: width, height: height)
+            }()
+            let publishState = { [weak self] in
+                if let rect { self?.onImageRectChange?(rect) }
                 self?.onViewportChange?(zoom, panX, panY)
+            }
+            // WKScriptMessageHandler callbacks are normally delivered on the main
+            // thread. Publish immediately there so a Save tap cannot race a queued
+            // DispatchQueue hop and persist the previous pinch-zoom value.
+            if Thread.isMainThread {
+                publishState()
+            } else {
+                DispatchQueue.main.async(execute: publishState)
             }
         }
     }
@@ -3925,6 +4111,36 @@ private struct ImageAdjustmentSettings: Codable {
     var zoomScale: Double = 1
     var panX: Double = 0
     var panY: Double = 0
+
+    private enum CodingKeys: String, CodingKey {
+        case rotationDegrees, brightness, contrast, zoomScale, panX, panY
+    }
+
+    init(
+        rotationDegrees: Double = 0,
+        brightness: Double = 0,
+        contrast: Double = 0,
+        zoomScale: Double = 1,
+        panX: Double = 0,
+        panY: Double = 0
+    ) {
+        self.rotationDegrees = rotationDegrees
+        self.brightness = brightness
+        self.contrast = contrast
+        self.zoomScale = zoomScale
+        self.panX = panX
+        self.panY = panY
+    }
+
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        rotationDegrees = try values.decodeIfPresent(Double.self, forKey: .rotationDegrees) ?? 0
+        brightness = try values.decodeIfPresent(Double.self, forKey: .brightness) ?? 0
+        contrast = try values.decodeIfPresent(Double.self, forKey: .contrast) ?? 0
+        zoomScale = try values.decodeIfPresent(Double.self, forKey: .zoomScale) ?? 1
+        panX = try values.decodeIfPresent(Double.self, forKey: .panX) ?? 0
+        panY = try values.decodeIfPresent(Double.self, forKey: .panY) ?? 0
+    }
 }
 
 /// Serves the selected local image into WKWebView through a private URL scheme.

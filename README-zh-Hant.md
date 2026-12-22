@@ -1,9 +1,9 @@
-# MeloScore — V1.7.3（Build 118）
+# MeloScore — V1.7.3（Build 125）
 
 MeloScore 是一款原生 iPadOS 樂譜資料庫及檢視器。你可以用資料夾和 Setlist 管理樂譜、閱讀 MuseScore 樂譜及 PDF、使用 Apple Pencil 或手指書寫註記，亦可以與其他樂手分享 Setlist。
 
 **目前版本：** 1.7.3  
-**目前 Build：** 118  
+**目前 Build：** 125  
 **最低系統要求：** iPadOS 17.0  
 **Bundle Identifier：** `com.app.cch.meloscore`
 
@@ -11,22 +11,22 @@ MeloScore 是一款原生 iPadOS 樂譜資料庫及檢視器。你可以用資�
 
 - **樂譜資料庫：** 以資料夾整理支援的樂譜及文件，並提供 List View 和 Thumbnail View。
 - **樂譜檢視：** 閱讀 MSCZ、MSCX、PDF 及支援的圖片格式。
-- **手寫註記：** 使用 Apple Pencil 或手指書寫及繪圖。筆跡會獨立保存，不會修改原始樂譜。
+- **圖片調整：** 旋轉、光暗、對比度、縮放及平移；縮放可使用滑桿或雙指手勢，設定會按樂譜／Setlist 曲目分別保存。
+- **手寫註記：** 使用 Apple Pencil 或手指書寫及繪圖。筆跡會獨立保存，不會修改原始樂譜；圖片文件使用整個 iPad 檢視範圍作為筆跡座標，因此縮放圖片不會令筆跡移位。
 - **Setlist：** 建立及管理 Setlist、調整樂譜次序，並可跨曲目連續閱讀。
 - **Setlist 分享：** 與其他樂手分享 Setlist；匯入的分享內容會與使用者原本的樂譜資料庫分開管理。
 - **樂譜播放：** 使用內置 SoundFont 音源引擎播放支援的樂譜，並提供播放及速度控制工具。
 - **匯入：** 支援匯入檔案、資料夾及 ZIP，並保留子資料夾結構。
 - **閱讀版面：** 在支援的檢視器中使用單頁或雙頁模式。
 
-## 最新更新 — V1.7.3 Build 118
+## 最新更新 — V1.7.3 Build 125
 
-- 在 iPadOS 文件類型登記中加入 TIFF（`.tif`／`.tiff`），支援 Files／Open In 交接。
-- 加入 MeloScore Lite：所有支援的樂譜及文件格式，在整個 Score Library（包括資料夾、Trash、Shared Setlists 及複製進來的 Shared Scores）合共最多兩個實體檔案。
-- 加入一次性買斷 StoreKit 解鎖，支援 Restore Purchases；App Store Connect 啟用 Family Sharing 後可供家庭共享。
-- 加入 Xcode StoreKit 本機測試設定，以及只在 Debug 版本出現的存取權限測試控制。
-- 保留 Build 117 的筆跡座標及 PDF 翻頁行為修正。
+- 修正圖片調整設定重新載入問題：新建立的 WKWebView 不會再於原生程式讀取及套用已保存設定前，先回報預設 1× 縮放及零平移值。重新進入調整畫面或從 File Browser 再開啟圖片時，已保存的大小及平移位置會保留。
+- 現在必須先套用原生已保存設定，才會接收 WebView 的圖片位置回報，避免初始化訊息覆蓋保存資料；所有支援縮放比例亦可保留平移值。
+- 保留 Build 124 的全螢幕圖片調整、90%–500% 縮放滑桿及以 iPad 顯示範圍為基準的筆跡座標。
+- 保留 Build 123 的原生按鈕優先播放及條件式 `Click to play` 備用機制。
 
-詳情請參閱 `CHANGELOG-V1.7.3-Build-118.md`，以及設定 App Store Connect 和測試環境的 `IAP-SETUP.md`。
+詳情請參閱 `CHANGELOG-V1.7.3-Build-125.md`，以及設定 App Store Connect 和測試環境的 `IAP-SETUP.md`。
 
 ## 支援格式
 
@@ -83,7 +83,7 @@ MeloScore 使用以下音訊相關元件：
 ## 私隱
 
 - `PRIVACY-POLICY.md` — 使用者閱讀的私隱政策。
-- `PRIVACY-REPORT.md` — V1.7.3 Build 118 原始碼私隱檢查報告，涵蓋 StoreKit 購買流程。
+- `PRIVACY-REPORT.md` — 以 Build 118 為基礎並增補 Build 124–125 圖片／筆跡修改檢查的原始碼私隱報告，涵蓋 StoreKit 購買流程。
 
 ## 授權
 

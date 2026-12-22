@@ -1,6 +1,6 @@
-# Third-Party Software, Fonts, and Assets — MeloScore V1.7.3 (Build 117)
+# Third-Party Software, Fonts, and Assets — MeloScore V1.7.3 (Build 125)
 
-This document inventories the third-party software, notation engine, fonts, and bundled sound assets found in this Build 117 source snapshot. It is an attribution and license-location guide; it does not replace the license text shipped with each component.
+This document inventories the third-party software, notation engine, fonts, and bundled sound assets in the MeloScore V1.7.3 Build 125 source snapshot. Build 125 does not add or remove third-party packages, fonts, or bundled sound assets compared with Build 124. It is an attribution and license-location guide; it does not replace the license text shipped with each component.
 
 **Important:** The root `LICENSE` applies to MeloScore's own project code under GNU GPL-3.0. It does not automatically relicense separately licensed third-party fonts, libraries, or assets. Keep each component's copyright and license notices with it.
 

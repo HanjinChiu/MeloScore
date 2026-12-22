@@ -1,9 +1,9 @@
-# MeloScore — V1.7.3 (Build 123)
+# MeloScore — V1.7.3 (Build 125)
 
 MeloScore is a native iPadOS music score library and viewer. Organise scores into folders and setlists, view MuseScore-derived scores and documents, annotate with Apple Pencil or your finger, and share setlists with other musicians.
 
 **Current version:** 1.7.3  
-**Current build:** 123  
+**Current build:** 125  
 **Minimum deployment target:** iPadOS 17.0  
 **Bundle identifier:** `com.app.cch.meloscore`
 
@@ -11,21 +11,22 @@ MeloScore is a native iPadOS music score library and viewer. Organise scores int
 
 - **Score library:** Organise supported score and document files in folders, with list and thumbnail views.
 - **Score viewing:** View MSCZ and MSCX scores, PDFs, and supported image formats.
-- **Handwritten annotations:** Write or draw with Apple Pencil or your finger. Annotation data is saved separately from the original score.
+- **Image adjustment:** Rotate, adjust brightness/contrast, zoom with a slider or pinch gesture, and pan; settings are saved per score or Setlist occurrence.
+- **Handwritten annotations:** Write or draw with Apple Pencil or your finger. Annotation data is saved separately from the original score and uses the full viewer viewport coordinate space for image documents, so zooming the image does not move the strokes.
 - **Setlists:** Create and organise setlists, arrange the order of scores, and continue reading across tracks.
 - **Setlist sharing:** Share setlists with other musicians. Imported shared content is kept separate from the user's original library.
 - **Score playback:** Play supported scores using the bundled SoundFont-based audio engine, with playback controls and tempo tools.
 - **Import:** Import supported files, folders, and ZIP archives while preserving folder structure.
 - **Reading layouts:** Use single-page or two-page viewing layouts where supported.
 
-## Latest update — V1.7.3 Build 123
+## Latest update — V1.7.3 Build 125
 
-- Try to start Web Audio directly from the native iOS playback button first.
-- Show an in-WebView **Click to play** fallback only when the native activation attempt does not resume AudioContext within the grace period or is rejected.
-- Keep the existing shared AudioContext from Build 122, so playback and metronome continue to use the same audio engine.
-- Remove the fallback automatically when native activation succeeds, avoiding a brief overlay flash on supported iPadOS versions.
+- Fixed image-adjustment restoration: a newly created WKWebView no longer publishes its default 1× zoom / zero-pan values before native saved settings are loaded and applied. Saved zoom and pan now remain intact when reopening the adjustment workspace or reopening the image from File Browser.
+- Native image settings are now applied before viewport callbacks are accepted, preventing startup messages from overwriting the saved state. Pan offsets are also retained at all supported zoom levels.
+- Build 124's full-viewport image adjustment workspace, 90%–500% zoom slider, and viewport-based handwriting coordinates are retained.
+- Existing Build 123 conditional native-first audio activation and the **Click to play** fallback are retained.
 
-See `CHANGELOG-V1.7.3-Build-123.md` for the build-specific notes and `IAP-SETUP.md` for the App Store Connect and testing setup.
+See `CHANGELOG-V1.7.3-Build-125.md` for the build-specific notes and `IAP-SETUP.md` for the App Store Connect and testing setup.
 
 ## Supported file formats
 
@@ -82,7 +83,7 @@ The free edition, **MeloScore Lite**, is limited to two physical score/document 
 ## Privacy
 
 - `PRIVACY-POLICY.md` — user-facing privacy policy.
-- `PRIVACY-REPORT.md` — source-level privacy assessment for V1.7.3 Build 118, including StoreKit purchase handling.
+- `PRIVACY-REPORT.md` — source-level privacy assessment with the Build 118 baseline and incremental Build 124–125 image/annotation change review, including StoreKit purchase handling.
 
 ## Licensing
 
