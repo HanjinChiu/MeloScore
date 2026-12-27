@@ -19,6 +19,7 @@
 - Added a one-time, non-consumable StoreKit 2 Full Unlock purchase (product ID: com.app.cch.meloscore.fullunlock), plus Restore Purchases and Apple Offer Code transaction handling.
 - The file limit applies to imported files, folders, ZIP archives, external documents, shared score bundles, and copies that create new physical score files. Setlists and other viewer features remain available in Lite.
 - Added local entitlement caching to preserve a previously verified purchase when offline, and a local StoreKit test configuration for development.
+- Added Debug-only StoreKit product lookup diagnostics; the purchase entitlement and Lite/Full access rules are unchanged.
 
 ## Playback and audio reliability
 - Improved the native-to-WebView playback command bridge.

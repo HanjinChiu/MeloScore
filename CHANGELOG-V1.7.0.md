@@ -4,7 +4,8 @@
 - Expanded import to individual files, folders, and ZIP archives.
 - Folder and ZIP imports recursively retain supported files and their relative folder structure while ignoring unsupported files.
 - Added safe, selective ZIP extraction, duplicate-name handling, import progress, and improved folder selection.
-- Added consistent sorting and file metadata display in the library.
+- Added support for opening .MSSET Setlist bundles from Files, with validation and import preview in the Setlist Library.
+- Improved folder-tree refresh after shared imports and made document-picker handoff more reliable.
 
 ## Viewer settings
 - Added Keep Screen Awake to prevent the display from sleeping while a score or Setlist is open.
@@ -22,3 +23,6 @@
 
 ## Library navigation
 - Improved folder-tree expansion, scrolling, and navigation to newly imported shared content.
+
+## UI
+- Consolidated Settings help text and folder-picker presentation refinements.
