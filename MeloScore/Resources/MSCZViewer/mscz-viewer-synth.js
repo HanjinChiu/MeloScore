@@ -130,7 +130,7 @@ async function ensureSynthChannels(synth, definitions) {
 function mixerDbToGain(value) {
     const db = Number(value);
     if (!Number.isFinite(db) || db <= -60) return 0;
-    return Math.pow(10, Math.min(0, db) / 20);
+    return Math.pow(10, Math.min(12, db) / 20);
 }
 
 /** Adapt MuseScore MIDI events to SpessaSynth with independent mixer rows. */
@@ -149,7 +149,7 @@ export function createCoreSynthAdapter(synth, channelDefinitions = [], audioCont
     const normalizeState = (raw = {}, fallbackMuted = false) => ({
         isSolo: Boolean(raw.isSolo ?? false),
         isMuted: Boolean(raw.isMuted ?? fallbackMuted),
-        volumeDb: Math.max(-60, Math.min(0, Number.isFinite(Number(raw.volumeDb)) ? Number(raw.volumeDb) : 0)),
+        volumeDb: Math.max(-60, Math.min(12, Number.isFinite(Number(raw.volumeDb)) ? Number(raw.volumeDb) : 0)),
     });
 
     for (const definition of channelDefinitions || []) {
@@ -192,7 +192,7 @@ export function createCoreSynthAdapter(synth, channelDefinitions = [], audioCont
 
     function writeVolume(channel, gain, when = null) {
         const base = baseVolumeByChannel.get(channel) ?? 100;
-        const value = Math.max(0, Math.min(127, Math.round(base * Math.max(0, Math.min(1, gain)))));
+        const value = Math.max(0, Math.min(127, Math.round(base * Math.max(0, Math.min(4, gain)))));
         if (Number.isFinite(when)) synth.controllerChange(channel, CC_VOLUME, value, { time: when });
         else synth.controllerChange(channel, CC_VOLUME, value);
     }

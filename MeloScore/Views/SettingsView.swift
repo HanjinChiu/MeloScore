@@ -504,7 +504,7 @@ private struct PrivacyPolicySettingsView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
 
-                    Text("MeloScore is an iPad app for organizing, viewing, annotating and playing music scores. This policy describes the current V1.7.3 (Build 125) app.")
+                    Text("MeloScore is an iPad app for organizing, viewing, annotating and playing music scores. This policy describes the current V1.7.4 (Build 126) app.")
                         .font(.body)
 
                     policySection(
@@ -514,7 +514,7 @@ private struct PrivacyPolicySettingsView: View {
 
                     policySection(
                         "Network and score rendering",
-                        body: "The score viewer uses a local-only connection at 127.0.0.1 to provide bundled viewer resources to the app's own web view on the same iPad. The current Build 125 app does not send your score library, Setlists, handwriting or uploaded fonts to a MeloScore-operated server. StoreKit communicates with Apple to retrieve the one-time in-app purchase product and verify purchase entitlements. MeloScore does not receive payment card details. The current implementation does not include advertising or analytics services."
+                        body: "The score viewer uses a local-only connection at 127.0.0.1 to provide bundled viewer resources to the app's own web view on the same iPad. The current Build 126 app does not send your score library, Setlists, handwriting or uploaded fonts to a MeloScore-operated server. StoreKit communicates with Apple to retrieve the one-time in-app purchase product and verify purchase entitlements. MeloScore does not receive payment card details. The current implementation does not include advertising or analytics services."
                     )
 
                     policySection(

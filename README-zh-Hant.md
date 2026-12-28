@@ -1,9 +1,9 @@
-# MeloScore — V1.7.3（Build 125）
+# MeloScore — V1.7.4（Build 127）
 
 MeloScore 是一款原生 iPadOS 樂譜資料庫及檢視器。你可以用資料夾和 Setlist 管理樂譜、閱讀 MuseScore 樂譜及 PDF、使用 Apple Pencil 或手指書寫註記，亦可以與其他樂手分享 Setlist。
 
-**目前版本：** 1.7.3  
-**目前 Build：** 125  
+**目前版本：** 1.7.4  
+**目前 Build：** 127  
 **最低系統要求：** iPadOS 17.0  
 **Bundle Identifier：** `com.app.cch.meloscore`
 
@@ -19,14 +19,15 @@ MeloScore 是一款原生 iPadOS 樂譜資料庫及檢視器。你可以用資�
 - **匯入：** 支援匯入檔案、資料夾及 ZIP，並保留子資料夾結構。
 - **閱讀版面：** 在支援的檢視器中使用單頁或雙頁模式。
 
-## 最新更新 — V1.7.3 Build 125
+## 最新更新 — V1.7.4 Build 127
 
-- 修正圖片調整設定重新載入問題：新建立的 WKWebView 不會再於原生程式讀取及套用已保存設定前，先回報預設 1× 縮放及零平移值。重新進入調整畫面或從 File Browser 再開啟圖片時，已保存的大小及平移位置會保留。
-- 現在必須先套用原生已保存設定，才會接收 WebView 的圖片位置回報，避免初始化訊息覆蓋保存資料；所有支援縮放比例亦可保留平移值。
-- 保留 Build 124 的全螢幕圖片調整、90%–500% 縮放滑桿及以 iPad 顯示範圍為基準的筆跡座標。
-- 保留 Build 123 的原生按鈕優先播放及條件式 `Click to play` 備用機制。
+- 「清除全部筆跡」改為只清除目前顯示頁面，其他頁面的筆跡會保留。
+- 圖片調整畫面的縮放滑桿移至底部。
+- Mixer 音量上限改為 +12 dB，每次開啟預設 0 dB，並顯示即時 dB 數值及改善滑桿對比。
+- Mixer 及 Go to Bar 泡泡的 Play 按鈕會從輸入的小節開始播放。
+- File Browser 及 Setlist Browser 加入上一層資料夾按鈕，並對調 My Library 工具列的 Import 和 Trash 位置。
 
-詳情請參閱 `CHANGELOG-V1.7.3-Build-125.md`，以及設定 App Store Connect 和測試環境的 `IAP-SETUP.md`。
+完整更新記錄請參閱 [CHANGELOG-V1.7.4.md](CHANGELOG-V1.7.4.md)。
 
 ## 支援格式
 
@@ -74,7 +75,7 @@ MeloScore 使用以下音訊相關元件：
 - `Scripts/` — Build 輔助腳本。
 - `ThirdParty/` — 第三方原始碼套件及授權聲明。
 - `Documentation/` — 專案文件。
-- `CHANGELOG-*.md` — 各版本及 Build 的修改紀錄。
+- ``CHANGELOG-Vx.x.x.md` — 按版本合併的修改紀錄。
 
 ## In-App Purchase
 
@@ -83,7 +84,7 @@ MeloScore 使用以下音訊相關元件：
 ## 私隱
 
 - `PRIVACY-POLICY.md` — 使用者閱讀的私隱政策。
-- `PRIVACY-REPORT.md` — 以 Build 118 為基礎並增補 Build 124–125 圖片／筆跡修改檢查的原始碼私隱報告，涵蓋 StoreKit 購買流程。
+- `PRIVACY-REPORT.md` — 以 Build 118 為基礎並增補 Build 124–126 修改檢查的原始碼私隱報告，涵蓋 StoreKit 購買流程。
 
 ## 授權
 
@@ -96,3 +97,8 @@ MeloScore 使用以下音訊相關元件：
 - 目前專案使用本機 Core Data／SQLite metadata store 管理 Library 及 Setlist 身份資料。
 - 目前尚未啟用 iCloud Sync。
 - 不應將簽署憑證、私鑰、Provisioning Profile 或個人 Xcode 使用者資料提交至 Repository。
+
+
+## 最新更新 — V1.7.4 Build 127
+
+請參閱 [CHANGELOG-V1.7.4.md](CHANGELOG-V1.7.4.md) 查看完整更新記錄。

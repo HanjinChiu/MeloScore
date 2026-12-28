@@ -170,7 +170,7 @@ export class NotationPlayback {
             const fallbackPartIndex = partIndexByObject.get(part) ?? info?.partIndex ?? globalStaffIndex;
             const partID = String(partIDValue || `part-${fallbackPartIndex}`);
             const mixerRowID = isHarmony
-                ? '__global__'
+                ? '__chord_symbols__'
                 : `${partID}|staff:${localStaffIndex}|voice:${voice}`;
 
             const setupData = instr ? PlaybackSetupDataResolver.resolveSetupData(instr) : null;
@@ -200,11 +200,13 @@ export class NotationPlayback {
                 partId: partID,
                 instrumentId: isHarmony ? CHORD_SYMBOLS_INSTRUMENT_ID : instrumentID,
                 instrumentName: isHarmony ? 'Chord Symbols' : instrumentName,
-                instrumentGroupId: isHarmony ? null : partID,
+                instrumentGroupId: isHarmony ? '__chord_symbols__' : partID,
                 mixerRowId: mixerRowID,
-                mixerVoiceLabel: hasMultipleStaves
-                    ? `Staff ${localStaffIndex + 1} · Voice ${voice + 1}`
-                    : `Voice ${voice + 1}`,
+                mixerVoiceLabel: isHarmony
+                    ? 'Chords'
+                    : (hasMultipleStaves
+                        ? `Staff ${localStaffIndex + 1} · Voice ${voice + 1}`
+                        : `Voice ${voice + 1}`),
                 midiPort: mapping ? mapping.port() : 0,
                 midiChannel: mapping ? mapping.channel() : idx % 16,
                 program: preset.program,
@@ -293,10 +295,17 @@ export class NotationPlayback {
             }
         }
 
-        const mixerInstruments = Array.from(instrumentsByID.values()).map(instrument => ({
-            ...instrument,
-            voices: instrument.voices.sort((a, b) => a.staffNumber - b.staffNumber || a.voice - b.voice),
-        }));
+        const mixerInstruments = Array.from(instrumentsByID.values())
+            .sort((a, b) => {
+                // Chord Symbols must always be the first (leftmost) mixer section.
+                if (a.id === '__chord_symbols__') return -1;
+                if (b.id === '__chord_symbols__') return 1;
+                return 0;
+            })
+            .map(instrument => ({
+                ...instrument,
+                voices: instrument.voices.sort((a, b) => a.staffNumber - b.staffNumber || a.voice - b.voice),
+            }));
         return { events: out, channels, mixerInstruments, totalPlayTime: this.totalPlayTime(), endUtick };
     }
     /**

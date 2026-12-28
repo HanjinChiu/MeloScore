@@ -1,13 +1,13 @@
 # MeloScore Privacy Report
 
 **App:** MeloScore  
-**Reviewed source version:** 1.7.3 (Build 125)  
-**Review date:** 22 December 2026  
-**Starting repository snapshot:** `main` at Build 123 commit `068b7a141a17f25a4389d7b73d2796f0319873bc`; Build 124–125 are incremental source updates based on that snapshot and are not yet represented by a Git commit
+**Reviewed source version:** 1.7.4 (Build 127)  
+**Review date:** 28 December 2026  
+**Starting repository snapshot:** `main` at Build 123 commit `068b7a141a17f25a4389d7b73d2796f0319873bc`; Builds 124–126 are incremental source updates based on that snapshot and are not yet represented by a Git commit
 
 ## 1. Executive summary
 
-The Build 118 source assessment remains the baseline for the current app. Incremental reviews of the Build 124 image-adjustment and handwriting changes and the Build 125 saved-image-settings restoration fix found that these changes continue to process user content locally on the iPad. The reviewed native app code does not implement user accounts, advertising, analytics, or an app-operated cloud storage service. It does not appear to transmit the user's score library, setlists, handwriting, or uploaded fonts to a MeloScore-operated server.
+The Build 118 source assessment remains the baseline for the current app. Incremental reviews of the Build 124 image-adjustment and handwriting changes, the Build 125 saved-image-settings restoration fix, and the Build 126 UI/navigation changes and Build 127 Mixer/image-adjustment refinements found that these changes continue to process user content locally on the iPad. The reviewed native app code does not implement user accounts, advertising, analytics, or an app-operated cloud storage service. It does not appear to transmit the user's score library, setlists, handwriting, or uploaded fonts to a MeloScore-operated server.
 
 Based on the source reviewed for this report:
 
@@ -21,7 +21,7 @@ This report is a source-code privacy assessment. It is not Apple's generated Xco
 
 ## 2. Review scope and method
 
-The original baseline review covered the Build 117–118 privacy manifest, app storage, local viewer service, and StoreKit 2 integration. The Build 124 incremental review covered the image-adjustment and annotation changes in `ScoreViewerScreen.swift` and the associated image-setting/Setlist serialization in `SetlistSharingService.swift`. These changes add a local zoom setting and change the coordinate basis used for locally saved PencilKit image annotations. The Build 125 incremental review covers the image-settings loading handshake in `ScoreViewerScreen.swift`: the WebView no longer publishes its initial default zoom/pan before saved native settings have been applied. This changes only local state restoration and does not add a remote service, analytics, advertising, tracking, external SDK, or data upload path. This is a source-level review only; no compiled Build 125 archive or runtime network capture was inspected in this environment.
+The original baseline review covered the Build 117–118 privacy manifest, app storage, local viewer service, and StoreKit 2 integration. The Build 124 incremental review covered the image-adjustment and annotation changes in `ScoreViewerScreen.swift` and the associated image-setting/Setlist serialization in `SetlistSharingService.swift`. These changes add a local zoom setting and change the coordinate basis used for locally saved PencilKit image annotations. The Build 125 incremental review covers the image-settings loading handshake in `ScoreViewerScreen.swift`: the WebView no longer publishes its initial default zoom/pan before saved native settings have been applied. This changes only local state restoration and does not add a remote service, analytics, advertising, tracking, external SDK, or data upload path. This is a source-level review only; no compiled Build 127 archive or runtime network capture was inspected in this environment.
 
 The review searched the native source for:
 - Required Reason API use, including UserDefaults and file metadata access.
@@ -52,7 +52,7 @@ When the user exports a Setlist, iPadOS presents the system share interface. The
 
 The native score viewer creates a Network.framework listener with a required local endpoint of IPv4 loopback and constructs a URL using `http://127.0.0.1:<port>/viewer.html`. This listener serves bundled viewer files to the app's embedded web view on the same device.
 
-Build 118 introduced StoreKit 2 for a one-time non-consumable purchase; this purchase flow remains present in Build 125. The app requests the product from Apple, initiates the transaction through StoreKit, checks `Transaction.currentEntitlements`, observes `Transaction.updates`, and invokes `AppStore.sync()` for restore. Apple handles the payment flow; the app does not collect or receive payment-card details. This is communication with Apple, not a MeloScore-operated backend.
+Build 118 introduced StoreKit 2 for a one-time non-consumable purchase; this purchase flow remains present in Build 126. The app requests the product from Apple, initiates the transaction through StoreKit, checks `Transaction.currentEntitlements`, observes `Transaction.updates`, and invokes `AppStore.sync()` for restore. Apple handles the payment flow; the app does not collect or receive payment-card details. This is communication with Apple, not a MeloScore-operated backend.
 
 The reviewed native Swift sources do not show a remote `URLSession` upload client, analytics endpoint, advertising endpoint, or crash-reporting service. The SpessaSynth build script downloads pinned npm packages at build time on the developer's Mac; this is a development/build operation, not a runtime upload of user content by the installed app.
 
@@ -76,7 +76,7 @@ The accompanying manifest declares:
 - `NSPrivacyTrackingDomains = []`
 - `NSPrivacyCollectedDataTypes = []`
 
-These declarations reflect the Build 118 baseline and the incremental Build 124–125 source review. The Build 124 image-adjustment/handwriting changes and Build 125 settings-restoration fix do not introduce additional data collection, tracking, or remote service communication. Purchase validation is handled by Apple StoreKit rather than a MeloScore-operated service. They must be updated if future versions introduce data collection, tracking, advertising, analytics, or third-party SDK behavior that changes the app's privacy practices.
+These declarations reflect the Build 118 baseline and the incremental Builds 124–126 source review. The Build 124 image-adjustment/handwriting changes, Build 125 settings-restoration fix, and Build 126 UI/navigation changes and Build 127 Mixer/image-adjustment refinements do not introduce additional data collection, tracking, or remote service communication. Purchase validation is handled by Apple StoreKit rather than a MeloScore-operated service. They must be updated if future versions introduce data collection, tracking, advertising, analytics, or third-party SDK behavior that changes the app's privacy practices.
 
 ## 7. Third-party components
 
@@ -86,7 +86,7 @@ No analytics or advertising SDK integration was identified in the reviewed nativ
 
 ## 8. App Store Connect privacy answers — source-based recommendation
 
-For the reviewed Build 125 source (Build 118 privacy baseline plus incremental Build 124–125 reviews), the source supports the following provisional answers:
+For the reviewed Build 126 source (Build 118 privacy baseline plus incremental Builds 124–126 reviews), the source supports the following provisional answers:
 
 - **Do you or your third-party partners collect data from this app?** No, based on the reviewed implementation.
 - **Do you track users?** No, based on the reviewed implementation.
@@ -112,4 +112,4 @@ Before App Store submission:
 
 ---
 
-This report describes the Build 118 privacy baseline plus incremental source reviews of the Build 124 image-adjustment/handwriting changes and Build 125 image-settings restoration fix. It is not a full audit of the compiled Build 125 archive and should not be treated as a guarantee that every runtime dependency or future build has identical privacy behavior.
+This report describes the Build 118 privacy baseline plus incremental source reviews of the Build 124 image-adjustment/handwriting changes, Build 125 image-settings restoration fix, and Build 126 UI/navigation changes and Build 127 Mixer/image-adjustment refinements. It is not a full audit of the compiled Build 127 archive and should not be treated as a guarantee that every runtime dependency or future build has identical privacy behavior.

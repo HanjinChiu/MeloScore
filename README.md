@@ -1,9 +1,9 @@
-# MeloScore — V1.7.3 (Build 125)
+# MeloScore — V1.7.4 (Build 127)
 
 MeloScore is a native iPadOS music score library and viewer. Organise scores into folders and setlists, view MuseScore-derived scores and documents, annotate with Apple Pencil or your finger, and share setlists with other musicians.
 
-**Current version:** 1.7.3  
-**Current build:** 125  
+**Current version:** 1.7.4  
+**Current build:** 126  
 **Minimum deployment target:** iPadOS 17.0  
 **Bundle identifier:** `com.app.cch.meloscore`
 
@@ -19,14 +19,15 @@ MeloScore is a native iPadOS music score library and viewer. Organise scores int
 - **Import:** Import supported files, folders, and ZIP archives while preserving folder structure.
 - **Reading layouts:** Use single-page or two-page viewing layouts where supported.
 
-## Latest update — V1.7.3 Build 125
+## Latest update — V1.7.4 Build 127
 
-- Fixed image-adjustment restoration: a newly created WKWebView no longer publishes its default 1× zoom / zero-pan values before native saved settings are loaded and applied. Saved zoom and pan now remain intact when reopening the adjustment workspace or reopening the image from File Browser.
-- Native image settings are now applied before viewport callbacks are accepted, preventing startup messages from overwriting the saved state. Pan offsets are also retained at all supported zoom levels.
-- Build 124's full-viewport image adjustment workspace, 90%–500% zoom slider, and viewport-based handwriting coordinates are retained.
-- Existing Build 123 conditional native-first audio activation and the **Click to play** fallback are retained.
+- Clear Handwriting now affects only the displayed page.
+- Moved the image zoom slider to the bottom of the adjustment workspace.
+- Updated the Mixer with a +12 dB maximum, 0 dB opening default, live dB labels, and clearer slider contrast.
+- Mixer and Go to Bar Play controls now start playback from the entered bar.
+- Added parent-folder navigation to both browsers and swapped the My Library Import/Trash toolbar positions.
 
-See `CHANGELOG-V1.7.3-Build-125.md` for the build-specific notes and `IAP-SETUP.md` for the App Store Connect and testing setup.
+See [CHANGELOG-V1.7.4.md](CHANGELOG-V1.7.4.md) for the complete release notes.
 
 ## Supported file formats
 
@@ -74,7 +75,7 @@ The bundled `MS Basic.sf3` SoundFont is used as the primary General MIDI bank. T
 - `Scripts/` — Build helper scripts.
 - `ThirdParty/` — Third-party source packages and notices.
 - `Documentation/` — Project documentation.
-- `CHANGELOG-*.md` — Build and version history.
+- ``CHANGELOG-Vx.x.x.md` — consolidated release history by version.
 
 ## In-app purchase
 
@@ -83,7 +84,7 @@ The free edition, **MeloScore Lite**, is limited to two physical score/document 
 ## Privacy
 
 - `PRIVACY-POLICY.md` — user-facing privacy policy.
-- `PRIVACY-REPORT.md` — source-level privacy assessment with the Build 118 baseline and incremental Build 124–125 image/annotation change review, including StoreKit purchase handling.
+- `PRIVACY-REPORT.md` — source-level privacy assessment with the Build 118 baseline and incremental Build 124–126 change review, including StoreKit purchase handling.
 
 ## Licensing
 
@@ -96,3 +97,8 @@ Third-party components and bundled assets may have their own licenses and notice
 - The current project uses a local Core Data/SQLite metadata store for library and setlist identities.
 - iCloud synchronization is not currently enabled.
 - Signing credentials, private keys, provisioning profiles, and personal Xcode user data should not be committed to the repository.
+
+
+## Latest updates — V1.7.4 Build 127
+
+See [CHANGELOG-V1.7.4.md](CHANGELOG-V1.7.4.md) for the complete release notes.

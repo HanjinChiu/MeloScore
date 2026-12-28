@@ -67,6 +67,11 @@ struct FileBrowserView: View {
 
     private var header: some View {
         HStack(spacing: 12) {
+            if canNavigateToParentFolder {
+                iconToolbarButton("chevron.left", title: "Go to Parent Folder") {
+                    library.selectFolder(library.selectedFolderURL.deletingLastPathComponent())
+                }
+            }
             VStack(alignment: .leading, spacing: 3) {
                 Text(headerTitle)
                     .font(.title2.weight(.semibold))
@@ -127,11 +132,11 @@ struct FileBrowserView: View {
                     library.requestNewFolderPrompt()
                 }
 
+                importMenuButton
+
                 iconToolbarButton("trash.fill", title: "Select Items to Move to Trash", tint: .red) {
                     handleTrashButton()
                 }
-
-                importMenuButton
 
                 iconToolbarButton("gearshape", title: "Settings") {
                     showingSettings = true
@@ -249,6 +254,12 @@ struct FileBrowserView: View {
         .frame(width: 48, height: 48)
         .help(title)
         .accessibilityLabel(title)
+    }
+
+    private var canNavigateToParentFolder: Bool {
+        let root = library.isShowingTrash ? library.trashURL
+            : (library.isShowingSharedSetlists ? library.sharedSetlistsURL : library.rootURL)
+        return library.selectedFolderURL.standardizedFileURL != root.standardizedFileURL
     }
 
     private var isSharedScoresRoot: Bool {

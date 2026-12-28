@@ -2,7 +2,7 @@
 
 **Effective date: 22 December 2026**
 
-MeloScore is an iPad app for organizing, viewing, annotating, and playing music scores. This policy explains how the current MeloScore V1.7.3 (Build 125) app handles information.
+MeloScore is an iPad app for organizing, viewing, annotating, and playing music scores. This policy explains how the current MeloScore V1.7.4 (Build 127) app handles information.
 
 ## 1. Information stored on your iPad
 
@@ -14,13 +14,13 @@ MeloScore is designed to keep your music library on your device. Depending on th
 - Fonts you choose to upload.
 - App preferences, such as your selected fallback font and viewer settings.
 
-The current app does not require you to create an account. Based on the current Build 125 implementation, MeloScore does not send your music scores, Setlists, annotations, or uploaded fonts to a MeloScore-operated server.
+The current app does not require you to create an account. Based on the current Build 127 implementation, MeloScore does not send your music scores, Setlists, annotations, or uploaded fonts to a MeloScore-operated server.
 
 ## 2. Network and score rendering
 
 MeloScore uses a local-only network listener at the loopback address `127.0.0.1` to serve bundled score-viewer resources to the app's own web view on the same iPad. This local connection is used for rendering and does not make your score library available to a remote MeloScore server.
 
-The current Build 125 implementation does not include advertising or analytics services. StoreKit contacts Apple to load the in-app purchase product, process the purchase, and check or restore the entitlement. Payment credentials are handled by Apple; MeloScore does not receive payment card details.
+The current Build 127 implementation does not include advertising or analytics services. StoreKit contacts Apple to load the in-app purchase product, process the purchase, and check or restore the entitlement. Payment credentials are handled by Apple; MeloScore does not receive payment card details.
 
 ## 3. Sharing
 
@@ -40,7 +40,7 @@ The current app does not require account registration and does not knowingly col
 
 ## 7. Changes to this policy
 
-This policy may be updated when app functionality or data practices change. The effective date above will be revised when a new policy version is published. The privacy report in the source repository documents the Build 118 baseline assessment and an incremental review of the Build 124 image-adjustment and handwriting changes plus the Build 125 image-settings restoration fix.
+This policy may be updated when app functionality or data practices change. The effective date above will be revised when a new policy version is published. The privacy report in the source repository documents the Build 118 baseline assessment and an incremental review of the Build 126 image-adjustment and handwriting changes plus the Build 126 image-settings restoration fix.
 
 ## 8. Contact and support
 

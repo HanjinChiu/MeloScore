@@ -20,25 +20,26 @@ export const MIXER_VOLUME_MAX = 12;
 /** MixerBalanceSection.qml: -100 .. 100 = balance * BALANCE_SCALING_FACTOR */
 export const BALANCE_SCALING_FACTOR = 100;
 export const MASTER_CHANNEL_KEY = 'master';
-/** the tracks of the score in the order of the mixer (MixerPanelModel::loadItems): instruments, chord symbols, metronome */
+/** the tracks of the score in mixer order: chord symbols first, then instruments, then metronome */
 export function instrumentTrackIds(score) {
-    const result = [];
+    const chordSymbolTracks = [];
+    const instrumentTracks = [];
+    for (const part of score.parts()) {
+        if (part.hasChordSymbol()) {
+            chordSymbolTracks.push(chordSymbolsTrackId(part.id()));
+        }
+    }
     for (const part of score.parts()) {
         const seen = new Set();
         for (const instr of part.instruments().values()) {
             if (!seen.has(instr.id())) {
                 seen.add(instr.id());
-                result.push({ partId: part.id(), instrumentId: instr.id() });
+                instrumentTracks.push({ partId: part.id(), instrumentId: instr.id() });
             }
         }
     }
-    for (const part of score.parts()) {
-        if (part.hasChordSymbol()) {
-            result.push(chordSymbolsTrackId(part.id()));
-        }
-    }
-    result.push(METRONOME_TRACK_ID);
-    return result;
+    // Keep every Chord Symbols strip at the far left, before instrument and metronome strips.
+    return [...chordSymbolTracks, ...instrumentTracks, METRONOME_TRACK_ID];
 }
 /** PlaybackController::addTrack: the track names */
 function trackTitle(score, id) {

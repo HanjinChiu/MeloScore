@@ -1363,7 +1363,7 @@ struct ScoreViewerScreen: View {
                                 Text("This removes only the shared handwriting. Your handwriting will not be cleared.")
                             }
                         }
-                        annotationToolButton("trash", title: annotationEraseTarget == .sharedNotes ? "Clear Shared Handwriting on This Page" : "Clear All Handwriting", selected: false, tint: .red) {
+                        annotationToolButton("trash", title: annotationEraseTarget == .sharedNotes ? "Clear Shared Handwriting on This Page" : "Clear Handwriting on This Page", selected: false, tint: .red) {
                             if annotationEraseTarget == .sharedNotes {
                                 clearSharedAnnotationPage()
                             } else {
@@ -1518,6 +1518,8 @@ struct ScoreViewerScreen: View {
                     }
                     .frame(maxWidth: 620)
 
+                    Spacer(minLength: 0)
+
                     // Zoom is adjustable by either this slider or the two-finger gesture.
                     HStack(spacing: 10) {
                         Image(systemName: "minus.magnifyingglass")
@@ -1543,10 +1545,9 @@ struct ScoreViewerScreen: View {
                     .background(Color.white, in: Capsule())
                     .overlay(Capsule().stroke(Color.primary.opacity(0.28), lineWidth: 1))
                     .shadow(color: .black.opacity(0.10), radius: 6, y: 2)
-
-                    Spacer(minLength: 0)
                 }
                 .padding(.top, 56)
+                .padding(.bottom, 56)
                 .padding(.horizontal, 16)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
 
@@ -2993,24 +2994,18 @@ struct ScoreViewerScreen: View {
     }
 
     private func clearAllAnnotationDrawings() {
-        let pageTotal = max(1, bridge.pageCount)
-        var allPagesSaved = true
-        for page in 1...pageTotal {
-            let empty = PKDrawing()
-            annotationDrawings[page] = empty
-            allPagesSaved = persistDrawing(empty, for: page) && allPagesSaved
-        }
-        annotationDrawing = PKDrawing()
-        secondaryAnnotationDrawing = PKDrawing()
+        // Clear only the currently displayed page. Other pages retain their saved handwriting.
+        let page = max(1, bridge.currentPage)
+        let empty = PKDrawing()
+        annotationDrawings[page] = empty
+        annotationDrawing = empty
         myNotesUndoManager?.removeAllActions()
-        secondaryMyNotesUndoManager?.removeAllActions()
         myNotesCanUndo = false
-        secondaryMyNotesCanUndo = false
-        secondaryMyNotesCanRedo = false
         myNotesCanRedo = false
-        if !allPagesSaved {
+
+        if !persistDrawing(empty, for: page) {
             annotationSaveAlertTitle = "Could Not Clear Handwriting"
-            annotationSaveAlertMessage = "Some page annotations could not be cleared. Please try again."
+            annotationSaveAlertMessage = "The handwriting on this page could not be cleared. Please try again."
             showingSavedAlert = true
         }
     }
@@ -3071,15 +3066,28 @@ struct ScoreViewerScreen: View {
                 .focused($isBarInputFocused)
             HStack {
                 Spacer()
-                Button("Go") {
-                    let target = max(1, Int(barInput) ?? 1)
-                    bridge.run("window.nativeViewer?.goToBar(\(target));")
-                    bridge.currentBar = target
-                    barInput = String(target)
+                Button {
+                    if bridge.isPlaying {
+                        bridge.run("window.nativeViewer?.play();")
+                    } else {
+                        let requested = max(1, Int(barInput.trimmingCharacters(in: .whitespacesAndNewlines)) ?? bridge.currentBar)
+                        let target = bridge.maximumBar > 0 ? min(requested, bridge.maximumBar) : requested
+                        bridge.run("window.nativeViewer?.goToBar(\(target)); window.nativeViewer?.play();")
+                        bridge.currentBar = target
+                        barInput = String(target)
+                    }
                     isBarInputFocused = false
                     showBarPopover = false
+                } label: {
+                    Image(systemName: bridge.isPlaying ? "pause.fill" : "play.fill")
+                        .font(.system(size: 19, weight: .semibold))
+                        .foregroundStyle(Color.black)
+                        .frame(width: 42, height: 42)
+                        .background(Color.white, in: Circle())
+                        .overlay(Circle().stroke(Color.black.opacity(0.22), lineWidth: 1))
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.plain)
+                .accessibilityLabel("Play from selected bar")
             }
         }
         .padding(16)
@@ -4581,7 +4589,27 @@ fileprivate struct ScoreWebView: UIViewRepresentable {
                            JSONSerialization.isValidJSONObject(raw),
                            let data = try? JSONSerialization.data(withJSONObject: raw),
                            let decoded = try? JSONDecoder().decode([MixerInstrumentSection].self, from: data) {
-                            bridge.mixerSections = decoded
+                            let resetSections = decoded.map { section in
+                                var updated = section
+                                updated.voices = section.voices.map { voice in
+                                    var reset = voice
+                                    reset.volumeDb = 0
+                                    return reset
+                                }
+                                return updated
+                            }.sorted { lhs, rhs in
+                                // Stable renderer group ID: keep Chord Symbols at the far left.
+                                if lhs.id == "__chord_symbols__" { return rhs.id != "__chord_symbols__" }
+                                if rhs.id == "__chord_symbols__" { return false }
+                                return false
+                            }
+                            bridge.mixerSections = resetSections
+                            for voice in resetSections.flatMap(\.voices) {
+                                let encodedData = try? JSONSerialization.data(withJSONObject: [voice.id])
+                                let encodedArray = encodedData.flatMap { String(data: $0, encoding: .utf8) } ?? "[\"\"]"
+                                let encodedID = String(encodedArray.dropFirst().dropLast())
+                                bridge.run("window.nativeViewer?.setMixerRowState(\(encodedID), {isMuted:\(voice.isMuted), isSolo:\(voice.isSolo), volumeDb:0}, 0);")
+                            }
                         }
                         bridge.isMixerLoading = false
                     } else if type == "pageBoundary" {
@@ -5370,8 +5398,16 @@ private struct MixerModalView: View {
     private var mixerPlaybackControls: some View {
         HStack(spacing: 22) {
             Button {
+                let requested = max(1, Int(barInput.trimmingCharacters(in: .whitespacesAndNewlines)) ?? bridge.currentBar)
+                let target = bridge.maximumBar > 0 ? min(requested, bridge.maximumBar) : requested
                 isBarInputFocused = false
-                bridge.run("window.nativeViewer?.play();")
+                if bridge.isPlaying {
+                    bridge.run("window.nativeViewer?.play();")
+                } else {
+                    bridge.run("window.nativeViewer?.goToBar(\(target)); window.nativeViewer?.play();")
+                    bridge.currentBar = target
+                    barInput = String(target)
+                }
             } label: {
                 Image(systemName: bridge.isPlaying ? "pause.fill" : "play.fill")
                     .font(.system(size: 19, weight: .semibold))
@@ -5393,17 +5429,7 @@ private struct MixerModalView: View {
                     .frame(width: 72)
                     .focused($isBarInputFocused)
                     .onSubmit(goToEnteredBar)
-                Button("Go", action: goToEnteredBar)
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(Color.black)
-                    .buttonStyle(.plain)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .background(Color.white, in: RoundedRectangle(cornerRadius: 8))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 8)
-                            .stroke(Color.black.opacity(0.22), lineWidth: 1)
-                    }
+
             }
             .accessibilityElement(children: .contain)
 
@@ -5472,6 +5498,70 @@ private struct InstrumentMixerSectionView: View {
     }
 }
 
+private struct MixerVerticalSlider: View {
+    @Binding var value: Double
+    let range: ClosedRange<Double>
+
+    private let trackWidth: CGFloat = 8
+    private let thumbWidth: CGFloat = 30
+    private let thumbHeight: CGFloat = 56
+
+    private func clamped(_ value: Double) -> Double {
+        min(range.upperBound, max(range.lowerBound, value))
+    }
+
+    var body: some View {
+        GeometryReader { geometry in
+            let usableHeight = max(1, geometry.size.height - thumbHeight)
+            let fraction = (clamped(value) - range.lowerBound) / (range.upperBound - range.lowerBound)
+            let thumbY = thumbHeight / 2 + (1 - fraction) * usableHeight
+            let trackTop = thumbHeight / 2
+            let trackBottom = geometry.size.height - thumbHeight / 2
+
+            ZStack {
+                Capsule()
+                    .fill(Color(uiColor: .systemGray5))
+                    .frame(width: trackWidth, height: max(1, trackBottom - trackTop))
+                    .position(x: geometry.size.width / 2, y: (trackTop + trackBottom) / 2)
+
+                Capsule()
+                    .fill(Color.accentColor)
+                    .frame(width: trackWidth, height: max(0, trackBottom - thumbY))
+                    .position(x: geometry.size.width / 2, y: (thumbY + trackBottom) / 2)
+
+                Capsule()
+                    .fill(Color(uiColor: .systemBackground))
+                    .frame(width: thumbWidth, height: thumbHeight)
+                    .overlay(
+                        Capsule()
+                            .stroke(Color(uiColor: .systemGray3), lineWidth: 1)
+                    )
+                    .shadow(color: .black.opacity(0.12), radius: 5, y: 2)
+                    .position(x: geometry.size.width / 2, y: thumbY)
+            }
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { gesture in
+                        let y = min(trackBottom, max(trackTop, gesture.location.y))
+                        let newFraction = 1 - ((y - trackTop) / usableHeight)
+                        value = clamped(range.lowerBound + newFraction * (range.upperBound - range.lowerBound))
+                    }
+            )
+            .accessibilityElement()
+            .accessibilityLabel("Mixer volume")
+            .accessibilityValue("\(Int(value.rounded())) dB")
+            .accessibilityAdjustableAction { direction in
+                switch direction {
+                case .increment: value = clamped(value + 1)
+                case .decrement: value = clamped(value - 1)
+                @unknown default: break
+                }
+            }
+        }
+    }
+}
+
 private struct MixerVoiceStripView: View {
     @Binding var voice: MixerVoiceControl
     let sliderHeight: CGFloat
@@ -5519,31 +5609,22 @@ private struct MixerVoiceStripView: View {
             .tint(voice.isMuted ? .red : .secondary)
 
             VStack(spacing: 4) {
-                Text("0 dB")
-                    .font(.caption2)
-                    .foregroundStyle(.tertiary)
+                Text("\(voice.volumeDb > 0 ? "+" : "")\(Int(voice.volumeDb.rounded())) dB")
+                    .font(.caption.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(.primary)
+                    .frame(height: 18)
 
-                GeometryReader { geometry in
-                    Slider(
-                        value: Binding(
-                            get: { voice.volumeDb },
-                            set: { value in
-                                voice.volumeDb = value
-                                onRowChanged(voice, 0.06)
-                            }
-                        ),
-                        in: -60...0,
-                        step: 1
-                    )
-                    .rotationEffect(.degrees(-90))
-                    .frame(width: geometry.size.height, height: geometry.size.width)
-                    .position(x: geometry.size.width / 2, y: geometry.size.height / 2)
-                }
+                MixerVerticalSlider(
+                    value: Binding(
+                        get: { voice.volumeDb },
+                        set: { value in
+                            voice.volumeDb = value
+                            onRowChanged(voice, 0.06)
+                        }
+                    ),
+                    range: -60...12
+                )
                 .frame(width: 36, height: sliderHeight)
-
-                Text("−∞ dB")
-                    .font(.caption2)
-                    .foregroundStyle(.tertiary)
             }
             .frame(maxWidth: .infinity)
             .padding(.top, 2)

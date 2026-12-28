@@ -183,6 +183,11 @@ struct SetlistBrowserView: View {
 
     private var header: some View {
         HStack(spacing: 12) {
+            if canNavigateToParentFolder {
+                iconButton("chevron.left", title: "Go to Parent Folder") {
+                    setlistLibrary.selectFolder(setlistLibrary.selectedFolderURL.deletingLastPathComponent())
+                }
+            }
             VStack(alignment: .leading, spacing: 3) {
                 Text(headerTitle)
                     .font(.title2.weight(.semibold))
@@ -261,6 +266,12 @@ struct SetlistBrowserView: View {
         }
         .padding(.horizontal, 22)
         .padding(.vertical, 16)
+    }
+
+    private var canNavigateToParentFolder: Bool {
+        let root = setlistLibrary.isShowingTrash ? setlistLibrary.trashURL
+            : (setlistLibrary.isShowingSharedSetlists ? setlistLibrary.sharedSetlistsURL : setlistLibrary.rootURL)
+        return setlistLibrary.selectedFolderURL.standardizedFileURL != root.standardizedFileURL
     }
 
     private var headerTitle: String {

@@ -1500,7 +1500,7 @@ export async function applyMSCZViewerNotation(target = "#notation", source, opti
         return {
             isMuted: Boolean(saved?.isMuted ?? fallbackMuted),
             isSolo: Boolean(saved?.isSolo ?? false),
-            volumeDb: Math.max(-60, Math.min(0, Number.isFinite(Number(saved?.volumeDb)) ? Number(saved.volumeDb) : 0)),
+            volumeDb: Math.max(-60, Math.min(12, Number.isFinite(Number(saved?.volumeDb)) ? Number(saved.volumeDb) : 0)),
         };
     }
 
@@ -1545,7 +1545,7 @@ export async function applyMSCZViewerNotation(target = "#notation", source, opti
         const normalized = {
             isMuted: Boolean(next.isMuted),
             isSolo: Boolean(next.isSolo),
-            volumeDb: Math.max(-60, Math.min(0, Number.isFinite(Number(next.volumeDb)) ? Number(next.volumeDb) : 0)),
+            volumeDb: Math.max(-60, Math.min(12, Number.isFinite(Number(next.volumeDb)) ? Number(next.volumeDb) : 0)),
         };
         state.mixerPreferences.set(rowID, normalized);
         playbackRuntime?.synth?.setMixerRowState?.(rowID, normalized, fadeSeconds);
